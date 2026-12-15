@@ -1,14 +1,14 @@
 {
   "slug": "sujie",
   "brandName": "速界",
-  "brandCode": "TM-005",
+  "brandCode": "TM-004",
   "tagline": "全系预留10%–30%缓冲冗余的五档纯月付方案",
-  "summary": "梯子精选收录品牌（序号 TM-005）。速界提供五档直观月付：15 元 50G、25 元 130G、50 元 260G、99 元 550G 与 200 元 1T，优惠码 sujie888。其特色在于常规 100G/250G/500G 整数档均向上预留了缓冲余量，适合月耗流常卡在整数边缘的用户。",
+  "summary": "梯子精选本期综合排名第 4 位（TM-004）。速界紧跟快狸排在第四，同样走 15 元/月 50G 低门槛起步的纯月付路线，五档依次为 15 元 50G、25 元 130G、50 元 260G、99 元 550G 和 200 元 1T，优惠码 sujie888。中高端单价不如快狸 35 元 250G 锋利，但 130G / 260G / 550G 的余量设计对老卡在整数边缘的人很贴心。",
   "officialWebsite": "以官方注册入口为准",
   "registrationUrl": "https://pygllc.speedworldaff.cc/#/?code=7s0EsI7w",
   "promoCode": "sujie888",
   "recommendedPlan": "极速版（25元/月 · 130G）或基础套餐（15元/月 · 50G）",
-  "displayNote": "展示序位 TM-005（不代表客观测速排名）。纯月付体系，130G / 260G / 550G 的冗余设计对卡量边缘用户较实用。",
+  "displayNote": "本期排第 4 位（不代表客观测速排名）。纯月付五档梯度完整且自带冗余缓冲，排在快狸之后主要是中段 50 元 260G 与 200 元 1T 的折前单价偏高。",
   "plans": [
     {
       "name": "基础套餐",
@@ -99,6 +99,6 @@
   "updatedAt": "2026-12-15",
   "featured": true,
   "ctaEnabled": true,
-  "sortOrder": 5,
+  "sortOrder": 4,
   "reviewSlug": "sujie-review"
 }

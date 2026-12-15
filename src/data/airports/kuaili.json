@@ -1,14 +1,14 @@
 {
   "slug": "kuaili",
   "brandName": "快狸",
-  "brandCode": "TM-004",
+  "brandCode": "TM-003",
   "tagline": "15元轻门槛月付起步与 35元250G 灵狸甜点档的纯月付梯队",
-  "summary": "梯子精选收录品牌（序号 TM-004）。快狸采用纯月付五档精细分层：15 元 50G、22 元 100G、35 元 250G（灵狸）、95 元 500G 与 180 元 1T，优惠码 kl888。虽然未提供低价年付或不限时包，但 15 元低门槛试水与 35 元 250G 灵狸中档极具辨识度。",
+  "summary": "梯子精选本期综合排名第 3 位（TM-003）。在前两名拿下年付小包与全形态覆盖之后，纯月付阵营里我们把快狸放在第三位：15 元/月 50G 起步把试水门槛压得很低，35 元/月 250G 的灵狸档单 GB 成本约 0.14 元，刚好踩在多数人日常办公加高清视频的甜点区，配合优惠码 kl888 性价比很直观。",
   "officialWebsite": "以官方注册入口为准",
   "registrationUrl": "https://aolaiyun01.kuailiaff.com/#/?code=AFR8PsiY",
   "promoCode": "kl888",
   "recommendedPlan": "灵狸套餐（35元/月 · 250G）或基础套餐（15元/月 · 50G）",
-  "displayNote": "展示序位 TM-004（不代表客观测速排名）。纯月付五档梯度顺滑，其中 35 元 250G 灵狸档精准覆盖中度月耗流人群。",
+  "displayNote": "本期排第 3 位（不代表客观测速排名）。虽然没有低价年付或不限时包，但在纯月付品牌中档位衔接最顺手，15 元试错与 35 元 250G 灵狸档辨识度最高。",
   "plans": [
     {
       "name": "基础套餐",
@@ -99,6 +99,6 @@
   "updatedAt": "2026-12-15",
   "featured": true,
   "ctaEnabled": true,
-  "sortOrder": 4,
+  "sortOrder": 3,
   "reviewSlug": "kuaili-review"
 }

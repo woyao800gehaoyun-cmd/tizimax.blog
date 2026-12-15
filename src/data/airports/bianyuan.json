@@ -1,14 +1,14 @@
 {
   "slug": "bianyuan",
   "brandName": "边缘节点",
-  "brandCode": "TM-003",
+  "brandCode": "TM-005",
   "tagline": "100G 实用额度起步、定位清晰的中端稳健月付选择",
-  "summary": "梯子精选收录品牌（序号 TM-003）。边缘节点当前已核验主力档为 25 元/月 100G 基础套餐，搭配专属优惠码 xk808。面向不需要 50G 迷你小包、希望直接从 100G 实用额度起步的中端月付或主备分流用户，边缘节点提供了结构干净的独立选项。",
+  "summary": "梯子精选本期综合排名第 5 位（TM-005）。边缘节点排在第五位的原因很透明：目前只核实到 25 元/月 100G 这一档基础月付（优惠码 xk808），既没有前四家 15–18 元的低门槛试水档，也还没有公开完整的高流量梯度；但它定位干净，适合不想折腾 50G 小包、直接拿来做独立备用线的中端月付人群。",
   "officialWebsite": "以官方注册入口为准",
   "registrationUrl": "https://wep.edgenovaaff.com/#/?code=4wmwcLDL",
   "promoCode": "xk808",
   "recommendedPlan": "基础套餐（25元/月 · 100G）",
-  "displayNote": "展示序位 TM-003（展示序位结合定位区分与商业收录确定，不代表客观测速排名）。25 元/月 100G 直接起步，配合优惠码 xk808 适合稳健中端月付需求。",
+  "displayNote": "本期排第 5 位（不代表客观测速排名）。起步价 25 元高于前四名且目前仅核实基础单档，但在 100G 实用月付和多机场独立主备场景下依然干净好用。",
   "plans": [
     {
       "name": "基础套餐",
@@ -54,6 +54,6 @@
   "updatedAt": "2026-12-15",
   "featured": true,
   "ctaEnabled": true,
-  "sortOrder": 3,
+  "sortOrder": 5,
   "reviewSlug": "bianyuan-review"
 }
