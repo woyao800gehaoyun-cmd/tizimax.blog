@@ -13,7 +13,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -22,7 +22,7 @@ body {
   background-color: var(--ink-black);
   color: var(--text-on-dark);
   line-height: 1.72;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img,
