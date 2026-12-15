@@ -1,9 +1,5 @@
 /* ==========================================================================
-   梯子精选 (tizimax.blog) — 墨黑 × 香芋紫 潮流杂志视觉系统 Design Tokens
-   Color Budget:
-     - 墨黑 & 黑曜石 (#17151D / #24202B): ~50%
-     - 香芋紫 & 浅香芋紫 (#B99AE7 / #D8C5F2): ~35%
-     - 雾白 & 辅助色 (#F4F0F8 / #AAA2B4 / #332D3B): ~15%
+   梯子精选 (tizimax.blog) V2.0 — 数字档案馆 × 潮流编辑杂志 × 立体艺术排版
    ========================================================================== */
 
 :root {
@@ -19,12 +15,6 @@
   --body-ink: #332D3B;
 
   /* Derived Semantic Tokens */
-  --bg-dark: var(--ink-black);
-  --bg-surface-dark: var(--obsidian);
-  --bg-taro: var(--taro-purple);
-  --bg-taro-soft: var(--taro-light);
-  --bg-mist: var(--mist-white);
-
   --text-on-dark: #F4F0F8;
   --text-on-dark-muted: #AAA2B4;
   --text-on-taro: #17151D;
@@ -32,13 +22,10 @@
   --text-on-mist: #17151D;
   --text-body: #332D3B;
 
-  --border-dark: rgba(185, 154, 231, 0.22);
+  --border-dark: rgba(185, 154, 231, 0.2);
   --border-dark-strong: rgba(216, 197, 242, 0.42);
-  --border-taro: rgba(23, 21, 29, 0.18);
-  --border-mist: rgba(114, 85, 143, 0.18);
-
-  --glow-taro: rgba(185, 154, 231, 0.45);
-  --glow-deep: rgba(114, 85, 143, 0.55);
+  --border-taro: rgba(23, 21, 29, 0.22);
+  --border-mist: rgba(114, 85, 143, 0.2);
 
   /* Typography */
   --font-display: 'Smiley Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
@@ -46,18 +33,21 @@
   --font-serif: 'Playfair Display', Georgia, 'Songti SC', serif;
   --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas, monospace;
 
-  /* Editorial Layout Rhythm */
-  --container-max: 1380px;
-  --container-narrow: 920px;
-  --header-height: 76px;
-  --radius-sm: 6px;
-  --radius-md: 14px;
-  --radius-lg: 24px;
+  /* V2.0 Left Vertical Rail Shell */
+  --rail-width: 244px;
+  --mobile-bar-height: 58px;
+  --header-height: 58px;
+  --container-max: 1240px;
+  --container-narrow: 840px;
+
+  /* Sharp Editorial Archive Geometry (NOT uniform rounded SaaS cards) */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
   --radius-pill: 9999px;
 
   /* Motion */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 180ms;
   --duration-base: 380ms;
   --duration-slow: 720ms;

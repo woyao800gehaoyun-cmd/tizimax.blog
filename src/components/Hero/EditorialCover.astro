@@ -1,0 +1,276 @@
+---
+import { getAirportStats } from '@utils/airports';
+
+const stats = getAirportStats();
+---
+
+<section class="mag-cover" id="chapter-01" data-chapter="01" data-chapter-name="2026–2027机场推荐">
+  <!-- Full-Canvas Spanning 3D Taro-Purple Sculptural Art (Part of Background Composition, NOT a right-side card) -->
+  <div class="cover-sculpture-layer" data-parallax="0.12" aria-hidden="true">
+    <svg class="sculpture-svg" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="taroAura" cx="50%" cy="48%" r="48%">
+          <stop offset="0%" stop-color="#D8C5F2" stop-opacity="0.72" />
+          <stop offset="42%" stop-color="#B99AE7" stop-opacity="0.46" />
+          <stop offset="76%" stop-color="#72558F" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="#17151D" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="liquidMetalA" x1="120" y1="160" x2="1320" y2="740" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F4F0F8" stop-opacity="0.9" />
+          <stop offset="28%" stop-color="#D8C5F2" stop-opacity="0.88" />
+          <stop offset="62%" stop-color="#B99AE7" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#72558F" stop-opacity="0.78" />
+        </linearGradient>
+        <linearGradient id="glassRing" x1="1180" y1="120" x2="260" y2="780" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#D8C5F2" stop-opacity="0.75" />
+          <stop offset="50%" stop-color="#24202B" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#B99AE7" stop-opacity="0.65" />
+        </linearGradient>
+        <radialGradient id="glassSphere" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#F4F0F8" stop-opacity="0.95" />
+          <stop offset="32%" stop-color="#D8C5F2" stop-opacity="0.72" />
+          <stop offset="72%" stop-color="#72558F" stop-opacity="0.58" />
+          <stop offset="100%" stop-color="#17151D" stop-opacity="0.85" />
+        </radialGradient>
+      </defs>
+
+      <rect width="1440" height="900" fill="url(#taroAura)" />
+
+      <!-- Sweeping Full-Width Sculptural Liquid Ribbon -->
+      <path
+        d="M-80 690C190 540 310 210 680 185C1010 162 1170 430 1520 265L1520 510C1210 665 980 420 690 445C360 474 230 780 -80 860Z"
+        fill="url(#liquidMetalA)"
+        opacity="0.72"
+      />
+
+      <!-- Intersecting Translucent Torus Arc -->
+      <ellipse
+        cx="720"
+        cy="455"
+        rx="470"
+        ry="195"
+        transform="rotate(-14 720 455)"
+        stroke="url(#glassRing)"
+        stroke-width="42"
+        opacity="0.82"
+      />
+
+      <!-- Central Translucent Sculptural Sphere Overlapping Axis -->
+      <circle cx="720" cy="440" r="190" fill="url(#glassSphere)" opacity="0.76" />
+      <circle cx="720" cy="440" r="245" stroke="#D8C5F2" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="6 10" />
+      <circle cx="720" cy="440" r="320" stroke="#B99AE7" stroke-opacity="0.2" stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- Top Editorial Folio Bar (Issue Metadata, NOT a navigation bar) -->
+  <div class="cover-folio container">
+    <span class="folio-item font-serif-num">NO. 01 / ANNUAL ARCHIVE</span>
+    <span class="folio-item">梯子精选 · 独立中文机场档案馆</span>
+    <span class="folio-item font-serif-num">VERIFIED 2026.12</span>
+  </div>
+
+  <!-- Centered Vertical Sculptural Magazine Cover Typography Overlapping the 3D Art -->
+  <div class="cover-center container">
+    <div class="giant-year-wrap" data-parallax="-0.08" aria-hidden="true">
+      <span class="giant-year font-serif-num">2026 — 2027</span>
+    </div>
+
+    <h1 class="cover-h1 font-display">
+      <span class="reveal-line r1">2026–2027</span>
+      <span class="reveal-line r2">机场推荐</span>
+    </h1>
+
+    <p class="cover-slogan reveal-line r3">看懂线路，选对机场。</p>
+
+    <p class="cover-statement reveal-line r4">
+      机场品牌评测、套餐对比、线路技术解析与全平台客户端指南。已收录 {stats.brandCount} 家核验品牌档案、{stats.totalPlans} 档折前套餐与 46 篇深度原创长文。
+    </p>
+
+    <div class="cover-ctas reveal-line r5">
+      <a href="/airports/" class="btn btn-taro">查看机场推荐 →</a>
+      <a href="/brands/" class="btn btn-outline-taro">浏览品牌档案</a>
+    </div>
+  </div>
+
+  <!-- Bottom Vertical Scroll Prompt -->
+  <div class="cover-scroll-cue">
+    <a href="#chapter-02" class="scroll-cue-link">
+      <span class="font-serif-num">SCROLL TO CHAPTER 02</span>
+      <span class="scroll-hairline" aria-hidden="true"></span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .mag-cover {
+    position: relative;
+    min-height: 100svh;
+    background: var(--ink-black);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-dark-strong);
+  }
+
+  .cover-sculpture-layer {
+    position: absolute;
+    inset: -6% 0;
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform;
+  }
+
+  .sculpture-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover-folio {
+    position: relative;
+    z-index: 4;
+    padding-top: 1.75rem;
+    padding-bottom: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    color: var(--taro-light);
+    border-bottom: 1px solid rgba(216, 197, 242, 0.18);
+  }
+
+  .cover-center {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .giant-year-wrap {
+    margin-bottom: -1.4rem;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .giant-year {
+    display: block;
+    font-size: clamp(3.4rem, 11.5vw, 10.5rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(216, 197, 242, 0.52);
+  }
+
+  .cover-h1 {
+    margin: 0;
+    font-size: clamp(3rem, 8.2vw, 6.8rem);
+    line-height: 1.04;
+    font-weight: 900;
+    color: var(--mist-white);
+    text-shadow: 0 22px 60px rgba(23, 21, 29, 0.85);
+  }
+
+  .cover-h1 .r1 {
+    display: block;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+    color: var(--taro-light);
+    margin-bottom: 0.25rem;
+  }
+
+  .cover-h1 .r2 {
+    display: block;
+    letter-spacing: 0.04em;
+  }
+
+  .cover-slogan {
+    margin: 1.35rem 0 0.7rem;
+    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+    font-weight: 800;
+    color: var(--taro-light);
+    background: rgba(23, 21, 29, 0.62);
+    backdrop-filter: blur(8px);
+    padding: 0.35rem 1.25rem;
+    border: 1px solid rgba(185, 154, 231, 0.45);
+  }
+
+  .cover-statement {
+    margin: 0.6rem auto 1.9rem;
+    max-width: 56ch;
+    font-size: 0.98rem;
+    color: var(--mist-white);
+    text-shadow: 0 2px 18px rgba(23, 21, 29, 0.95);
+  }
+
+  .cover-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.9rem;
+  }
+
+  .reveal-line {
+    animation: coverFadeUp 360ms var(--ease-editorial) both;
+  }
+
+  .r1 { animation-delay: 0ms; }
+  .r2 { animation-delay: 40ms; }
+  .r3 { animation-delay: 80ms; }
+  .r4 { animation-delay: 120ms; }
+  .r5 { animation-delay: 150ms; }
+
+  @keyframes coverFadeUp {
+    from {
+      opacity: 0.25;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .cover-scroll-cue {
+    position: relative;
+    z-index: 5;
+    padding-bottom: 1.5rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .scroll-cue-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--taro-light);
+  }
+
+  .scroll-hairline {
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(180deg, var(--taro-purple), transparent);
+    animation: pulseLine 2.2s ease-in-out infinite;
+  }
+
+  @keyframes pulseLine {
+    0%, 100% {
+      transform: scaleY(0.75);
+      opacity: 0.6;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+</style>

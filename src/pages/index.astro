@@ -1,38 +1,172 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import EditorialCarousel from '@components/Carousel/EditorialCarousel.astro';
+import EditorialCover from '@components/Hero/EditorialCover.astro';
 import { SITE } from '@data/site';
-import { getAllAirports, getAirportStats } from '@utils/airports';
+import { getAllAirports } from '@utils/airports';
 import { getCollection } from 'astro:content';
 
 const airports = getAllAirports();
-const stats = getAirportStats();
 const allArticles = await getCollection('articles');
-const sortedArticles = [...allArticles].sort(
-  (a, b) => new Date(b.data.updatedAt).getTime() - new Date(a.data.updatedAt).getTime()
-);
-const pillarArticles = sortedArticles.filter((a) => a.data.pillar);
-const recentArticles = sortedArticles.slice(0, 10);
 
-const topSpotlights = airports.slice(0, 2);
-const restBrands = airports.slice(2);
+const reviewArticles = airports
+  .map((brand) => {
+    const article = allArticles.find((a) => a.id === brand.reviewSlug);
+    return { brand, article };
+  })
+  .filter((item) => Boolean(item.article));
+
+const nonReviewArticles = allArticles
+  .filter((a) => a.data.category !== 'review')
+  .sort((a, b) => (a.data.pillar === b.data.pillar ? a.id.localeCompare(b.id) : a.data.pillar ? -1 : 1));
+
+const leadArticle = nonReviewArticles.find((a) => a.id === '2026-2027-ladder-recommendation') || nonReviewArticles[0];
+const secondaryArticles = nonReviewArticles.filter((a) => a.id !== leadArticle?.id).slice(0, 2);
+const indexArticles = nonReviewArticles.filter((a) => a.id !== leadArticle?.id).slice(2, 10);
+
+const lineArchives = [
+  {
+    code: 'L-01',
+    name: '中转线路',
+    en: 'TRANSIT RELAY',
+    summary: '通过国内入口服务器加密转发至海外落地机，绕开普通公网直连在晚高峰的国际出口拥堵。',
+    focus: '看入口运营商匹配与隧道抗抖动',
+    href: '/articles/transit-airport-guide/',
+    theme: 'strip-ink',
+  },
+  {
+    code: 'L-02',
+    name: 'BGP 多线线路',
+    en: 'BGP SMART ROUTING',
+    summary: '入口接入电信、联通、移动多线 BGP 自治系统，降低跨运营商绕路概率并支持故障自动切换。',
+    focus: '适合三网混合环境与异地出差',
+    href: '/articles/bgp-airport-guide/',
+    theme: 'strip-taro',
+  },
+  {
+    code: 'L-03',
+    name: '直连线路',
+    en: 'DIRECT PUBLIC ROUTE',
+    summary: '本地宽带直接握手海外节点，无中间转发跳数；体验极度依赖本地运营商国际出口与是否走 CN2/9929。',
+    focus: '成本低，但普通线路晚高峰波动大',
+    href: '/articles/direct-airport-guide/',
+    theme: 'strip-obsidian',
+  },
+  {
+    code: 'L-04',
+    name: 'IPLC 国际专线',
+    en: 'PRIVATE LEASED CIRCUIT',
+    summary: '点对点物理层国际私有电路，不经过常规公网路由节点，延迟稳定但租用成本高昂。',
+    focus: '需甄别低价假专线宣传',
+    href: '/articles/iplc-vs-iepl-guide/',
+    theme: 'strip-deep',
+  },
+  {
+    code: 'L-05',
+    name: 'IEPL 以太网专线',
+    en: 'ETHERNET PRIVATE LINE',
+    summary: '基于二层以太网封装的跨境专线，扩容弹性优于传统 IPLC，是当前中高端机场常见宣传架构。',
+    focus: '对比成本账本与端到端稳定性',
+    href: '/articles/iplc-vs-iepl-guide/#iepl',
+    theme: 'strip-mist',
+  },
+];
+
+const ipAtlas = [
+  {
+    type: '原生 IP',
+    en: 'Native Geo-IP',
+    geo: 'IP 注册地与机房物理位置一致',
+    risk: '中等（仍属数据中心 ASN）',
+    cost: '常规至中档',
+    scene: '常规流媒体地区识别、日常海外浏览',
+    href: '/articles/native-ip-airport-guide/',
+  },
+  {
+    type: '家宽 IP',
+    en: 'Home Broadband ISP',
+    geo: '当地居民宽带运营商分配段',
+    risk: '较低（受共享并发人数影响）',
+    cost: '偏高（上行带宽常不对称）',
+    scene: '对机房段敏感的本土应用与账号环境',
+    href: '/articles/home-broadband-ip-airport-guide/',
+  },
+  {
+    type: '住宅 IP',
+    en: 'Residential IP',
+    geo: 'ISP 住宅属性库标注（含双 ISP）',
+    risk: '低（需防范多人滥用污染）',
+    cost: '高（独享静态成本显著）',
+    scene: '风控严格的跨境业务与特定验证场景',
+    href: '/articles/residential-ip-airport-guide/',
+  },
+  {
+    type: '机房数据中心 IP',
+    en: 'Datacenter / Broadcast IP',
+    geo: 'IDC 机房段或跨区广播段',
+    risk: '较易触发验证码或地区拦截',
+    cost: '最低、吞吐带宽最大',
+    scene: '开发拉取代码、大文件同步与日常查资料',
+    href: '/articles/native-vs-residential-ip/',
+  },
+];
+
+const protocolCatalog = [
+  {
+    id: 'SS',
+    name: 'Shadowsocks (SS / SS2022)',
+    status: '轻量常青',
+    desc: '经典轻量代理协议，AEAD 与 2022 新标准配合中转/专线入口仍具备极低开销与广泛客户端支持。',
+    href: '/articles/ss-airport-guide/',
+  },
+  {
+    id: 'SSR',
+    name: 'ShadowsocksR (SSR)',
+    status: '历史遗留',
+    desc: '早期混淆分支，已停止主流迭代，2026–2027 仅建议用于旧设备兼容，新购优先转向现代协议。',
+    href: '/articles/ssr-airport-guide/',
+  },
+  {
+    id: 'VMess',
+    name: 'V2Ray / VMess',
+    status: '广泛部署',
+    desc: 'V2Ray 核心标志性协议，对系统时间同步（±90秒内）有硬性要求，常搭配 WS + TLS 传输。',
+    href: '/articles/v2ray-airport-guide/',
+  },
+  {
+    id: 'VLESS',
+    name: 'VLESS + Reality / XTLS Vision',
+    status: '主流前沿',
+    desc: '去除冗余加密，配合 Reality 实现无自备证书的 TLS 指纹伪装，显著降低直连环境识别特征。',
+    href: '/articles/vless-protocol-guide/',
+  },
+  {
+    id: 'Trojan',
+    name: 'Trojan',
+    status: '高兼容稳健',
+    desc: '直接复用标准 TLS 443 加密通道与回落伪装，穿透企业/校园防火墙兼容性优秀。',
+    href: '/articles/trojan-airport-guide/',
+  },
+  {
+    id: 'sing-box',
+    name: 'sing-box 通用代理核心',
+    status: '新一代平台',
+    desc: '统一支持 VLESS、Trojan、SS、Hysteria2、TUIC 与现代规则集（.srs），全平台生态正在加速收敛。',
+    href: '/articles/sing-box-complete-guide/',
+  },
+];
 
 const homeFaqs = [
   {
-    q: '2026–2027 选购机场时，为什么应该先看线路架构与套餐周期，而不是只看宣传带宽？',
-    a: '宣传带宽通常是理论峰值，实际晚高峰体验取决于入口中转质量、运营商互联策略与节点负载。结合月付低门槛试错与合理的流量计费结构，能在不一次性锁死年费的前提下验证本地宽带兼容性。',
+    q: '2026–2027 选购机场为什么不能只看宣传带宽，而要先看套餐周期与线路结构？',
+    a: '标称带宽大多是闲时峰值，真正决定晚高峰能否流畅的是入口中转、三网互联与节点超售控制。先用 15–18 元月付实测本地宽带，或用百元内年付小包做低成本备用，比盲目冲高价年付稳妥得多。',
   },
   {
-    q: '梯子精选站内的品牌展示序位是客观测速排名吗？',
-    a: '不是。本站明确披露：展示序位综合考虑了套餐门槛、计费形态完整度与商业收录安排，绝不伪装成客观测速跑分排名。未独立核实的线路、协议、设备数等字段均如实标注“待核验”。',
+    q: '梯子精选的 1–6 品牌排名（光年梯 → 极连云 → 快狸 → 速界 → 边缘节点 → 可信云）是怎么排的？',
+    a: '本榜单明确区分“商业收录展示序位”与“客观性能跑分”：排序依据已核验的入门门槛、年付/月付/不限时计费形态完整度及商业收录综合确定，不虚构测速延迟，所有未独立核实参数均标注「待核验」。',
   },
   {
-    q: '新手第一单应该直接买年付还是月付？',
-    a: '如果不确定本地运营商（电信/联通/移动）与目标机场的晚高峰兼容性，建议优先选择 15–18 元档月付试水；若作为轻度低成本全年备用，则可关注百元以内的限时年付小包。',
-  },
-  {
-    q: '为什么 2026–2027 推荐优先使用 Clash Verge Rev、v2rayNG、Shadowrocket 或 sing-box？',
-    a: '老旧内核（如已停止维护的 Clash for Windows）对 VLESS Reality、Hysteria2 等新协议支持不足。选用持续维护的 Mihomo / sing-box / Xray 生态客户端，可获得更佳的协议兼容性与订阅解析稳定性。',
+    q: '老旧 Clash for Windows 导入新机场订阅报错怎么办？',
+    a: 'Clash for Windows 已停止维护，无法解析 VLESS Reality 或 Hysteria2 等新协议字段。迁移到持续维护的 Clash Verge Rev（Mihomo 内核）、V2RayN 或 sing-box 即可解决。',
   },
 ];
 
@@ -55,10 +189,7 @@ const faqSchema = {
   mainEntity: homeFaqs.map((item) => ({
     '@type': 'Question',
     name: item.q,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: item.a,
-    },
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
   })),
 };
 ---
@@ -69,130 +200,78 @@ const faqSchema = {
   canonicalPath="/"
   schemas={[itemListSchema, faqSchema]}
 >
-  <!-- 1. FULL-BLEED EDITORIAL 4-SLIDE COVER CAROUSEL -->
-  <EditorialCarousel />
+  <!-- Floating Vertical Chapter Indicator (Desktop Right Edge) -->
+  <nav class="chapter-rail" id="chapter-rail" aria-label="首页章节进度">
+    <a href="#chapter-01" class="ch-dot is-active" data-ch-target="01">
+      <span class="font-serif-num">01</span>
+      <span class="ch-tip">年度推荐</span>
+    </a>
+    <a href="#chapter-02" class="ch-dot" data-ch-target="02">
+      <span class="font-serif-num">02</span>
+      <span class="ch-tip">品牌档案</span>
+    </a>
+    <a href="#chapter-03" class="ch-dot" data-ch-target="03">
+      <span class="font-serif-num">03</span>
+      <span class="ch-tip">线路协议</span>
+    </a>
+    <a href="#chapter-04" class="ch-dot" data-ch-target="04">
+      <span class="font-serif-num">04</span>
+      <span class="ch-tip">客户端与评测</span>
+    </a>
+  </nav>
 
-  <!-- 2. LARGE-AREA TARO-PURPLE EDITORIAL BAND: 2026–2027梯子推荐 & METRICS -->
-  <section class="band-taro manifesto-band">
+  <!-- 模块 01（Chapter 01）：年度推荐封面（全屏纵向艺术排版） -->
+  <EditorialCover />
+
+  <!-- 模块 02（Chapter 02）：机场品牌目录（目录式编号行表，非统一圆角卡片） -->
+  <section class="band-dark module-directory" id="chapter-02" data-chapter="02" data-chapter-name="机场品牌档案">
     <div class="container">
-      <div class="manifesto-grid reveal">
-        <div class="manifesto-left">
-          <span class="eyebrow">SPECIAL FEATURE · 第二核心专题</span>
-          <h2 class="section-h2 font-display">2026–2027梯子推荐</h2>
-          <p class="manifesto-lead">
-            不是堆砌口号的清单，也不是千篇一律的模板评分。我们沿着「机场推荐 → 排行榜 → 品牌评测 → 套餐比较 → 线路与IP → 协议百科 → 客户端 → 排障」的完整路径，帮你建立一套可验证的选型坐标系。
-          </p>
-          <div class="manifesto-actions">
-            <a href="/articles/2026-2027-ladder-recommendation/" class="btn btn-ink">阅读 2026–2027 梯子推荐全文 →</a>
-            <a href="/articles/2026-2027-airport-recommendation/" class="btn btn-outline-ink">阅读机场推荐总指南</a>
+      <div class="chapter-head reveal">
+        <div class="ch-kicker">
+          <span class="ch-big-num font-serif-num" data-parallax="-0.05">02</span>
+          <div>
+            <span class="eyebrow taro-text">CHAPTER 02 / BRAND DIRECTORY</span>
+            <h2 class="mod-h2 font-display">机场品牌目录</h2>
           </div>
         </div>
-
-        <div class="metrics-mosaic">
-          <div class="metric-block metric-dark">
-            <span class="metric-num font-serif-num" data-counter={stats.brandCount} data-suffix="+">{stats.brandCount}+</span>
-            <span class="metric-label">动态扩展机场品牌库</span>
-          </div>
-          <div class="metric-block metric-light">
-            <span class="metric-num font-serif-num" data-counter={stats.totalPlans} data-suffix="档">{stats.totalPlans}档</span>
-            <span class="metric-label">已核验套餐价格样本</span>
-          </div>
-          <div class="metric-block metric-light">
-            <span class="metric-num font-serif-num" data-counter={allArticles.length} data-suffix="篇">{allArticles.length}篇</span>
-            <span class="metric-label">原创深度专题与教程</span>
-          </div>
-          <div class="metric-block metric-dark">
-            <span class="metric-num font-serif-num" data-counter={stats.minPrice} data-suffix="元">{stats.minPrice}元</span>
-            <span class="metric-label">当前收录最低月付起步</span>
-          </div>
+        <div class="dir-filters" role="group" aria-label="按计费方式筛选目录">
+          <button type="button" class="dir-fbtn is-active" data-billing="all">全部 ({airports.length})</button>
+          <button type="button" class="dir-fbtn" data-billing="年付">含年付小包</button>
+          <button type="button" class="dir-fbtn" data-billing="月付">灵活月付</button>
+          <button type="button" class="dir-fbtn" data-billing="一次性">不限时包</button>
         </div>
       </div>
 
-      <!-- Content Journey Strip -->
-      <div class="journey-strip reveal" aria-label="核心内容路径">
-        <a href="/airports/">01 机场推荐</a>
-        <a href="/ranking/">02 机场排行榜</a>
-        <a href="/brands/">03 品牌库</a>
-        <a href="/compare/">04 套餐对比</a>
-        <a href="/lines/">05 线路图鉴</a>
-        <a href="/protocols/">06 协议百科</a>
-        <a href="/clients/">07 客户端</a>
-        <a href="/faq/">08 故障排查</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. INK-BLACK ASYMMETRIC BRAND SHOWCASE (NO UNIFORM 6 WHITE CARDS!) -->
-  <section class="band-dark brands-band">
-    <div class="container">
-      <div class="band-header reveal">
-        <div>
-          <span class="eyebrow taro-accent">CURATED BRAND ARCHIVE · 动态扩展</span>
-          <h2 class="section-h2 font-display">机场品牌精选与套餐速览</h2>
-          <p class="band-sub">
-            所有品牌均由 <code>src/data/airports/</code> 动态驱动，新增品牌自动接入全站。展示序位不等同客观测速排名，未验证技术项均标注「待核验」。
-          </p>
-        </div>
-
-        <div class="filter-bar" role="group" aria-label="按计费方式筛选品牌">
-          <button type="button" class="filter-btn is-active" data-billing="all">全部 ({airports.length})</button>
-          <button type="button" class="filter-btn" data-billing="年付">含年付小包</button>
-          <button type="button" class="filter-btn" data-billing="月付">灵活月付</button>
-          <button type="button" class="filter-btn" data-billing="一次性">不限时包</button>
-        </div>
-      </div>
-
-      <!-- Asymmetric Lead Spread: Top 2 Featured Brands -->
-      <div class="spotlight-spread" id="brand-spotlight-grid">
-        {topSpotlights.map((brand, idx) => (
-          <article
-            class:list={['spotlight-card tilt-card reveal', idx === 0 ? 'spotlight-taro' : 'spotlight-obsidian']}
-            data-brand-card
-            data-billing-types={brand.billingTypes.join(',')}
-          >
-            <div class="spotlight-top">
-              <span class="brand-code font-serif-num">{brand.brandCode}</span>
-              <span class="verify-badge">{brand.verificationStatus} · {brand.lastVerifiedDate}</span>
+      <div class="archive-ledger" id="home-brand-ledger">
+        {airports.map((b, idx) => (
+          <article class="ledger-entry reveal" data-billing-types={b.billingTypes.join(',')}>
+            <div class="le-num font-serif-num">
+              <span>{String(idx + 1).padStart(2, '0')}</span>
+              <small>{b.brandCode}</small>
             </div>
-            <h3 class="spotlight-name font-display">
-              <a href={`/airports/${brand.slug}/`}>{brand.brandName}</a>
-            </h3>
-            <p class="spotlight-tagline">{brand.tagline}</p>
-            <p class="spotlight-summary">{brand.summary}</p>
-
-            <div class="spotlight-meta-row">
-              <div>
-                <span class="meta-k">首推参考</span>
-                <strong>{brand.recommendedPlan}</strong>
-              </div>
-              <div>
-                <span class="meta-k">价格区间</span>
-                <strong>{brand.priceRange}</strong>
-              </div>
-              {brand.promoCode && (
-                <div>
-                  <span class="meta-k">优惠码（点击复制）</span>
-                  <button type="button" class="promo-copy-btn" data-copy={brand.promoCode}>
-                    {brand.promoCode} <span>复制</span>
-                  </button>
-                </div>
-              )}
+            <div class="le-identity">
+              <h3 class="font-display"><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h3>
+              <p class="le-tag">{b.tagline}</p>
+              <p class="le-sum">{b.summary}</p>
             </div>
-
-            <div class="spotlight-actions">
-              <a href={`/airports/${brand.slug}/`} class:list={['btn', idx === 0 ? 'btn-ink' : 'btn-taro']}>
-                查看品牌档案 →
-              </a>
-              <a href={`/articles/${brand.reviewSlug}/`} class:list={['btn', idx === 0 ? 'btn-outline-ink' : 'btn-outline-taro']}>
-                深度评测
-              </a>
-              {brand.ctaEnabled && (
-                <a
-                  href={brand.registrationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow sponsored"
-                  class="official-link"
-                >
+            <div class="le-specs">
+              <div class="le-spec-row"><span>首推参考</span><strong>{b.recommendedPlan}</strong></div>
+              <div class="le-spec-row"><span>价格区间</span><strong>{b.priceRange}</strong></div>
+              <div class="le-spec-row"><span>计费形态</span><strong>{b.billingTypes.join(' · ')}</strong></div>
+              <div class="le-spec-row">
+                <span>专属优惠码</span>
+                {b.promoCode ? (
+                  <button type="button" class="le-copy" data-copy={b.promoCode}>{b.promoCode} <em>复制</em></button>
+                ) : (
+                  <strong>以官网为准</strong>
+                )}
+              </div>
+            </div>
+            <div class="le-actions">
+              <a href={`/airports/${b.slug}/`} class="btn btn-taro btn-sm">品牌档案 →</a>
+              <a href={`/articles/${b.reviewSlug}/`} class="btn btn-outline-taro btn-sm">深度评测</a>
+              {b.ctaEnabled && (
+                <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" class="le-ext">
                   官方注册入口 ↗
                 </a>
               )}
@@ -201,331 +280,413 @@ const faqSchema = {
         ))}
       </div>
 
-      <!-- Remaining Dynamic Brands — Editorial Ledger Runway -->
-      <div class="ledger-list" id="brand-ledger-list">
-        {restBrands.map((brand) => (
-          <article
-            class="ledger-row reveal"
-            data-brand-card
-            data-billing-types={brand.billingTypes.join(',')}
-          >
-            <div class="ledger-id">
-              <span class="font-serif-num ledger-code">{brand.brandCode}</span>
-              <div class="billing-pills">
-                {brand.billingTypes.map((bt) => (
-                  <span class="billing-pill">{bt}</span>
-                ))}
+      <div class="dir-footer reveal">
+        <a href="/brands/" class="btn btn-outline-taro">进入完整多维度品牌档案馆 →</a>
+        <a href="/compare/" class="btn btn-taro">打开交互式套餐对比器</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 03：机场排行榜（大面积香芋紫纵向排名榜单） -->
+  <section class="band-taro module-ranking">
+    <div class="container">
+      <div class="rank-top reveal">
+        <div>
+          <span class="eyebrow">MODULE 03 / VERTICAL RANKING</span>
+          <h2 class="mod-h2 font-display">2026–2027 机场排行榜</h2>
+        </div>
+        <div class="rank-disclosure">
+          <strong>披露声明：</strong>本纵向序位依据套餐门槛、计费形态完整度与商业收录排布，<strong>不等于客观性能测速排名</strong>。未独立实测字段均标「待核验」。
+        </div>
+      </div>
+
+      <ol class="vrank-list">
+        {airports.map((b, i) => (
+          <li class="vrank-row reveal">
+            <span class="vrank-pos font-serif-num">#{i + 1}</span>
+            <div class="vrank-brand">
+              <a href={`/airports/${b.slug}/`} class="font-display">{b.brandName}</a>
+              <span>{b.recommendedPlan}</span>
+            </div>
+            <div class="vrank-data">
+              <span>起步月付：{b.minMonthlyPrice}元</span>
+              <span>流量：{b.trafficSummary}</span>
+              <span>核验：{b.verificationStatus}（{b.lastVerifiedDate}）</span>
+            </div>
+            <a href={`/articles/${b.reviewSlug}/`} class="vrank-link">看排名原因 →</a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="rank-foot reveal">
+        <a href="/ranking/" class="btn btn-ink">查看月付 / 年付 / 不限时完整分榜 →</a>
+        <a href="/articles/2027-airport-ranking-guide/" class="btn btn-outline-ink">阅读 2027 排行榜解读指南</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 04（Chapter 03）：线路知识档案（5 个横向大型独立专题区块） -->
+  <section class="band-obsidian module-lines" id="chapter-03" data-chapter="03" data-chapter-name="线路与协议图鉴">
+    <div class="container lines-intro reveal">
+      <div class="ch-kicker">
+        <span class="ch-big-num font-serif-num" data-parallax="-0.05">03</span>
+        <div>
+          <span class="eyebrow taro-text">CHAPTER 03 / INFRASTRUCTURE ARCHIVE</span>
+          <h2 class="mod-h2 font-display">线路知识档案：中转、BGP、直连、IPLC 与 IEPL</h2>
+        </div>
+      </div>
+      <a href="/lines/" class="btn btn-outline-taro">全部线路图鉴 →</a>
+    </div>
+
+    <div class="line-strips">
+      {lineArchives.map((line) => (
+        <a href={line.href} class:list={['line-strip reveal', line.theme]}>
+          <div class="container strip-inner">
+            <div class="strip-code">
+              <span class="font-serif-num">{line.code}</span>
+              <small>{line.en}</small>
+            </div>
+            <div class="strip-title">
+              <h3 class="font-display">{line.name}</h3>
+            </div>
+            <div class="strip-body">
+              <p>{line.summary}</p>
+              <span class="strip-focus">核验重点：{line.focus}</span>
+            </div>
+            <span class="strip-go">进入专题 →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 模块 05：IP 类型图鉴（图解式对比矩阵布局） -->
+  <section class="band-dark module-ip">
+    <div class="container">
+      <div class="ip-head reveal">
+        <span class="eyebrow taro-text">MODULE 05 / IP ATTRIBUTE MATRIX</span>
+        <h2 class="mod-h2 font-display">IP 类型图鉴：原生、家宽、住宅与机房 IP 对比</h2>
+        <p class="ip-sub">用一张结构化图解拆穿营销话术，分清地理归属数据库、ASN 属性与真实风控权重。</p>
+      </div>
+
+      <div class="ip-diagram reveal">
+        <div class="ip-axis-bar">
+          <span>← 成本更低 · 吞吐更大（机房数据中心）</span>
+          <span>风控更宽 · 成本更高（家宽 / 独享住宅） →</span>
+        </div>
+        <div class="ip-matrix">
+          {ipAtlas.map((item, idx) => (
+            <a href={item.href} class="ip-col">
+              <div class="ip-col-head">
+                <span class="font-serif-num">IP-0{idx + 1}</span>
+                <h3>{item.type}</h3>
+                <small>{item.en}</small>
               </div>
-            </div>
-
-            <div class="ledger-main">
-              <h3 class="font-display">
-                <a href={`/airports/${brand.slug}/`}>{brand.brandName}</a>
-              </h3>
-              <p>{brand.tagline}</p>
-            </div>
-
-            <div class="ledger-spec">
-              <span class="meta-k">价格与流量</span>
-              <strong>{brand.priceRange}</strong>
-              <span class="spec-sub">{brand.trafficSummary} · 优惠码 {brand.promoCode || '见官网'}</span>
-            </div>
-
-            <div class="ledger-cta">
-              <a href={`/airports/${brand.slug}/`} class="btn btn-outline-taro btn-sm">详情</a>
-              <a href={`/articles/${brand.reviewSlug}/`} class="btn btn-taro btn-sm">评测</a>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div class="band-footer-cta reveal">
-        <a href="/compare/" class="btn btn-taro">打开交互式品牌套餐对比器 →</a>
-        <a href="/ranking/" class="btn btn-outline-taro">查看完整机场排行榜</a>
+              <dl class="ip-dl">
+                <div><dt>归属特征</dt><dd>{item.geo}</dd></div>
+                <div><dt>风控敏感度</dt><dd>{item.risk}</dd></div>
+                <div><dt>成本水位</dt><dd>{item.cost}</dd></div>
+                <div><dt>典型场景</dt><dd>{item.scene}</dd></div>
+              </dl>
+              <span class="ip-link">深度图解 →</span>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. TARO-PURPLE LINE & IP ATLAS -->
-  <section class="band-taro atlas-band">
+  <!-- 模块 06（Chapter 04）：客户端中心（设备式专题布局） -->
+  <section class="band-taro module-clients" id="chapter-04" data-chapter="04" data-chapter-name="客户端使用中心">
     <div class="container">
-      <div class="atlas-header reveal">
-        <span class="eyebrow">LINE &amp; IP ARCHITECTURE · 看懂线路</span>
-        <h2 class="section-h2 font-display">中转、BGP、专线与 IP 类型图鉴</h2>
+      <div class="chapter-head reveal">
+        <div class="ch-kicker">
+          <span class="ch-big-num ch-num-ink font-serif-num" data-parallax="-0.05">04</span>
+          <div>
+            <span class="eyebrow">CHAPTER 04 / DEVICE CLIENT CENTER</span>
+            <h2 class="mod-h2 font-display">全平台客户端中心</h2>
+          </div>
+        </div>
+        <div class="device-tabs" role="tablist" aria-label="切换操作系统设备视图">
+          <button type="button" class="dev-tab is-active" data-dev="windows" role="tab" aria-selected="true">Windows</button>
+          <button type="button" class="dev-tab" data-dev="mac" role="tab" aria-selected="false">Mac</button>
+          <button type="button" class="dev-tab" data-dev="android" role="tab" aria-selected="false">Android</button>
+          <button type="button" class="dev-tab" data-dev="ios" role="tab" aria-selected="false">iOS</button>
+          <button type="button" class="dev-tab" data-dev="linux" role="tab" aria-selected="false">Linux</button>
+        </div>
       </div>
 
-      <div class="atlas-asymmetric-grid">
-        <a href="/articles/transit-airport-guide/" class="atlas-tile tile-tall tile-ink reveal tilt-card">
-          <span class="tile-num font-serif-num">01</span>
-          <h3>中转机场与公网隧道</h3>
-          <p>拆解国内入口转发机制、入口运营商选择，以及中转与直连在晚高峰丢包率上的结构差异。</p>
-          <span class="tile-arrow">深入阅读 →</span>
-        </a>
+      <div class="device-stage reveal">
+        <div class="device-pane is-active" data-dev-pane="windows">
+          <div class="dev-frame">
+            <div class="dev-chrome"><span>● ● ●</span><span class="font-mono">WINDOWS 10 / 11 · DESKTOP</span></div>
+            <h3 class="font-display">Windows 代理客户端方案</h3>
+            <p>优先选择持续维护的 Mihomo / Xray / sing-box 内核端，避开已停更的 Clash for Windows 协议断代问题。</p>
+            <a href="/articles/windows-airport-clients-guide/" class="btn btn-taro">Windows 完整选型指南 →</a>
+          </div>
+          <div class="dev-links">
+            <a href="/articles/clash-verge-tutorial/"><strong>Clash Verge Rev</strong><span>主力 Mihomo 桌面端与 TUN 虚拟网卡配置</span></a>
+            <a href="/articles/v2rayn-tutorial/"><strong>V2RayN</strong><span>Xray / sing-box 多核心轻量端</span></a>
+            <a href="/articles/clash-meta-tutorial/"><strong>Clash Meta</strong><span>规则集与策略组深度调优</span></a>
+            <a href="/articles/clash-for-windows-legacy-compatibility/"><strong>CFW 历史兼容迁移</strong><span>旧版本报错排查与平滑迁移清单</span></a>
+          </div>
+        </div>
 
-        <a href="/articles/bgp-airport-guide/" class="atlas-tile tile-mist reveal tilt-card">
-          <span class="tile-num font-serif-num">02</span>
-          <h3>BGP 机场与多线智能调度</h3>
-          <p>理解三网 BGP 入口为何能缓解跨运营商绕路，以及 BGP 入口与普通单线中转的实际差别。</p>
-          <span class="tile-arrow">查看解析 →</span>
-        </a>
+        <div class="device-pane" data-dev-pane="mac">
+          <div class="dev-frame">
+            <div class="dev-chrome"><span>● ● ●</span><span class="font-mono">macOS · APPLE SILICON / INTEL</span></div>
+            <h3 class="font-display">Mac 代理客户端方案</h3>
+            <p>适配 M 系列原生架构，覆盖系统增强模式、命令行 `export https_proxy` 与多端配置同步。</p>
+            <a href="/articles/mac-airport-clients-guide/" class="btn btn-taro">Mac 完整选型指南 →</a>
+          </div>
+          <div class="dev-links">
+            <a href="/articles/clash-verge-tutorial/"><strong>Clash Verge for macOS</strong><span>开源免费、跨平台统一 YAML 规则</span></a>
+            <a href="/articles/stash-tutorial/"><strong>Stash for macOS</strong><span>原生 Clash 规则兼容与 iCloud 同步</span></a>
+            <a href="/articles/sing-box-client-tutorial/"><strong>sing-box (SFM)</strong><span>新一代低功耗统一核心</span></a>
+            <a href="/articles/airport-subscription-import-tutorial/"><strong>订阅导入与转换</strong><span>排查编码与 UA 拦截</span></a>
+          </div>
+        </div>
 
-        <a href="/articles/iplc-vs-iepl-guide/" class="atlas-tile tile-ink reveal tilt-card">
-          <span class="tile-num font-serif-num">03</span>
-          <h3>IPLC 与 IEPL 专线区别</h3>
-          <p>对比物理层与以太网层国际私有专线、成本结构与真假专线的甄别思路。</p>
-          <span class="tile-arrow">对比详情 →</span>
-        </a>
+        <div class="device-pane" data-dev-pane="android">
+          <div class="dev-frame">
+            <div class="dev-chrome"><span>● ● ●</span><span class="font-mono">ANDROID · MOBILE / TABLET</span></div>
+            <h3 class="font-display">Android 安卓客户端方案</h3>
+            <p>重点解决国产 ROM 后台杀进程、Wi-Fi/5G 切换断流与分应用代理精细放行。</p>
+            <a href="/articles/android-airport-clients-guide/" class="btn btn-taro">Android 完整选型指南 →</a>
+          </div>
+          <div class="dev-links">
+            <a href="/articles/v2rayng-tutorial/"><strong>v2rayNG</strong><span>安卓装机量最高开源轻量端</span></a>
+            <a href="/articles/clash-meta-tutorial/"><strong>Clash Meta for Android</strong><span>直导 Clash 订阅与自动测速故障转移</span></a>
+            <a href="/articles/sing-box-client-tutorial/"><strong>SFA (sing-box)</strong><span>全协议现代统一内核</span></a>
+            <a href="/articles/airport-connection-failed-troubleshooting/"><strong>断流与连不上排查</strong><span>五层定位连接故障</span></a>
+          </div>
+        </div>
 
-        <a href="/articles/native-vs-residential-ip/" class="atlas-tile tile-wide tile-obsidian reveal tilt-card">
-          <span class="tile-num font-serif-num">04</span>
-          <h3>原生 IP、家宽 IP 与住宅 IP 区别</h3>
-          <p>厘清广播 IP、机房数据中心 IP、原生归属地 IP 与住宅/家宽 ISP IP 在流媒体风控与日常访问中的真实差异，避免为营销概念多付溢价。</p>
-          <span class="tile-arrow">进入 IP 专题 →</span>
-        </a>
+        <div class="device-pane" data-dev-pane="ios">
+          <div class="dev-frame">
+            <div class="dev-chrome"><span>● ● ●</span><span class="font-mono">iOS / iPadOS · NETWORK EXTENSION</span></div>
+            <h3 class="font-display">iOS / iPhone 客户端方案</h3>
+            <p>安全获取外区 App Store 正版客户端（切勿登录 iCloud），兼顾 50MB 内存墙与分流规则稳定。</p>
+            <a href="/articles/ios-airport-clients-guide/" class="btn btn-taro">iOS 完整选型指南 →</a>
+          </div>
+          <div class="dev-links">
+            <a href="/articles/shadowrocket-tutorial/"><strong>Shadowrocket 小火箭</strong><span>轻量易上手，支持多种协议与场景规则</span></a>
+            <a href="/articles/quantumult-x-tutorial/"><strong>Quantumult X 圈X</strong><span>精细策略组与资源解析器玩法</span></a>
+            <a href="/articles/stash-tutorial/"><strong>Stash</strong><span>iOS 原生 Clash 规则兼容客户端</span></a>
+            <a href="/articles/airport-subscription-failed-troubleshooting/"><strong>订阅更新失败修复</strong><span>域名替换与解析报错排障</span></a>
+          </div>
+        </div>
+
+        <div class="device-pane" data-dev-pane="linux">
+          <div class="dev-frame">
+            <div class="dev-chrome"><span>● ● ●</span><span class="font-mono">LINUX · DESKTOP / SERVER / WSL2</span></div>
+            <h3 class="font-display">Linux 客户端与终端方案</h3>
+            <p>覆盖 Ubuntu/Debian/Arch 桌面端、无界面 systemd 守护进程、Docker 与 Git/SSH 代理配置。</p>
+            <a href="/articles/linux-airport-clients-guide/" class="btn btn-taro">Linux 完整配置指南 →</a>
+          </div>
+          <div class="dev-links">
+            <a href="/articles/sing-box-client-tutorial/"><strong>sing-box Linux CLI</strong><span>systemd 服务化与 TUN 透明代理</span></a>
+            <a href="/articles/clash-meta-tutorial/"><strong>Mihomo 无头部署</strong><span>搭配 Web 面板局域网分流</span></a>
+            <a href="/articles/clash-verge-tutorial/"><strong>Clash Verge Linux</strong><span>图形界面与系统代理接管</span></a>
+            <a href="/articles/airport-subscription-import-tutorial/"><strong>YAML / JSON 订阅校验</strong><span>本地安全转换与语法核查</span></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 5. OBSIDIAN INTERACTIVE CLIENT & PROTOCOL MATRIX -->
-  <section class="band-obsidian clients-band">
+  <!-- 模块 07：代理协议百科（纵向技术目录 + 展开式信息） -->
+  <section class="band-dark module-protocols">
     <div class="container">
-      <div class="band-header reveal">
+      <div class="proto-head reveal">
         <div>
-          <span class="eyebrow taro-accent">CLIENTS &amp; PROTOCOLS · 全平台生态</span>
-          <h2 class="section-h2 font-display">五平台客户端矩阵与协议百科</h2>
+          <span class="eyebrow taro-text">MODULE 07 / PROTOCOL ENCYCLOPEDIA</span>
+          <h2 class="mod-h2 font-display">代理协议技术目录（点击展开详情）</h2>
         </div>
-        <div class="os-tabs" role="tablist" aria-label="按操作系统切换客户端">
-          <button type="button" class="os-tab is-active" data-os="windows" role="tab" aria-selected="true">Windows</button>
-          <button type="button" class="os-tab" data-os="mac" role="tab" aria-selected="false">Mac</button>
-          <button type="button" class="os-tab" data-os="android" role="tab" aria-selected="false">Android</button>
-          <button type="button" class="os-tab" data-os="ios" role="tab" aria-selected="false">iOS</button>
-          <button type="button" class="os-tab" data-os="linux" role="tab" aria-selected="false">Linux</button>
-        </div>
+        <a href="/protocols/" class="btn btn-outline-taro">协议百科总览 →</a>
       </div>
 
-      <div class="os-panels reveal">
-        <div class="os-panel is-active" data-os-panel="windows">
-          <a href="/articles/clash-verge-tutorial/" class="client-card">
-            <span class="client-tag">主力推荐</span>
-            <h3>Clash Verge Rev</h3>
-            <p>基于 Mihomo 内核的现代开源桌面端，支持 VLESS/Hysteria2 与清晰规则分流。</p>
-          </a>
-          <a href="/articles/v2rayn-tutorial/" class="client-card">
-            <span class="client-tag">多核心经典</span>
-            <h3>V2RayN</h3>
-            <p>支持 Xray 与 sing-box 双核心切换，适合轻量代理与订阅精细调试。</p>
-          </a>
-          <a href="/articles/clash-for-windows-legacy-compatibility/" class="client-card">
-            <span class="client-tag">迁移必读</span>
-            <h3>Clash for Windows 兼容指南</h3>
-            <p>解析停更版本在 2026–2027 新协议订阅下的报错原因与平滑迁移方案。</p>
-          </a>
-          <a href="/articles/windows-airport-clients-guide/" class="client-card client-card-taro">
-            <span class="client-tag">总览</span>
-            <h3>Windows 机场客户端全指南 →</h3>
-            <p>一站对比系统代理、TUN 虚拟网卡模式与开机自启配置。</p>
-          </a>
-        </div>
-
-        <div class="os-panel" data-os-panel="mac">
-          <a href="/articles/mac-airport-clients-guide/" class="client-card client-card-taro">
-            <span class="client-tag">Apple Silicon 适配</span>
-            <h3>Mac 机场客户端完整指南 →</h3>
-            <p>覆盖 M 系列芯片原生客户端选择、增强模式与终端代理变量配置。</p>
-          </a>
-          <a href="/articles/clash-verge-tutorial/" class="client-card">
-            <span class="client-tag">免费开源</span>
-            <h3>Clash Verge for macOS</h3>
-            <p>跨平台统一 YAML 规则，支持系统菜单栏快捷切换节点。</p>
-          </a>
-          <a href="/articles/stash-tutorial/" class="client-card">
-            <span class="client-tag">原生质感</span>
-            <h3>Stash for macOS</h3>
-            <p>完整兼容 Clash 规则语法，与 iPhone 端配置无缝联动。</p>
-          </a>
-          <a href="/articles/sing-box-client-tutorial/" class="client-card">
-            <span class="client-tag">极简核心</span>
-            <h3>sing-box Apple 客户端</h3>
-            <p>面向低功耗长连接与新一代协议栈的轻量方案。</p>
-          </a>
-        </div>
-
-        <div class="os-panel" data-os-panel="android">
-          <a href="/articles/v2rayng-tutorial/" class="client-card">
-            <span class="client-tag">安卓首选</span>
-            <h3>v2rayNG 使用教程</h3>
-            <p>开源免费、省电稳定，完整支持 Xray 新协议与分应用代理。</p>
-          </a>
-          <a href="/articles/clash-meta-tutorial/" class="client-card">
-            <span class="client-tag">规则分流</span>
-            <h3>Clash Meta for Android</h3>
-            <p>直接导入机场 Clash 订阅，自定义分流策略组与自动测速故障转移。</p>
-          </a>
-          <a href="/articles/sing-box-client-tutorial/" class="client-card">
-            <span class="client-tag">现代内核</span>
-            <h3>SFA (sing-box for Android)</h3>
-            <p>统一配置结构，适配多协议混合机场订阅。</p>
-          </a>
-          <a href="/articles/android-airport-clients-guide/" class="client-card client-card-taro">
-            <span class="client-tag">总览</span>
-            <h3>Android 安卓机场客户端指南 →</h3>
-            <p>解决后台杀进程、电池优化与分应用绕过常见问题。</p>
-          </a>
-        </div>
-
-        <div class="os-panel" data-os-panel="ios">
-          <a href="/articles/shadowrocket-tutorial/" class="client-card">
-            <span class="client-tag">装机量最高</span>
-            <h3>Shadowrocket 小火箭完整教程</h3>
-            <p>从订阅导入、规则分流到连通性测试与延迟判断，一文上手。</p>
-          </a>
-          <a href="/articles/quantumult-x-tutorial/" class="client-card">
-            <span class="client-tag">进阶分流</span>
-            <h3>Quantumult X 圈X教程</h3>
-            <p>深度定制分流策略与资源解析器，适合精细网络控制玩家。</p>
-          </a>
-          <a href="/articles/stash-tutorial/" class="client-card">
-            <span class="client-tag">Clash 生态</span>
-            <h3>Stash 使用教程</h3>
-            <p>原生支持 Clash 订阅格式，省去繁琐的订阅转换环节。</p>
-          </a>
-          <a href="/articles/ios-airport-clients-guide/" class="client-card client-card-taro">
-            <span class="client-tag">总览</span>
-            <h3>iOS / iPhone 机场客户端指南 →</h3>
-            <p>横向对比三大付费端价格、功能边界与 App Store 账号注意事项。</p>
-          </a>
-        </div>
-
-        <div class="os-panel" data-os-panel="linux">
-          <a href="/articles/linux-airport-clients-guide/" class="client-card client-card-taro">
-            <span class="client-tag">桌面与服务器</span>
-            <h3>Linux 机场客户端完整指南 →</h3>
-            <p>涵盖 Ubuntu/Debian/Arch 桌面端与无界面终端代理环境变量配置。</p>
-          </a>
-          <a href="/articles/sing-box-client-tutorial/" class="client-card">
-            <span class="client-tag">推荐核心</span>
-            <h3>sing-box Linux 教程</h3>
-            <p>systemd 服务化运行、TUN 透明代理与内存占用优化。</p>
-          </a>
-          <a href="/articles/clash-meta-tutorial/" class="client-card">
-            <span class="client-tag">Mihomo 内核</span>
-            <h3>Clash Meta Linux 部署</h3>
-            <p>搭配 Web 控制面板实现局域网与本机规则分流。</p>
-          </a>
-          <a href="/articles/airport-subscription-import-tutorial/" class="client-card">
-            <span class="client-tag">通用实操</span>
-            <h3>订阅导入与转换教程</h3>
-            <p>排查编码错误、UA 拦截与本地配置文件语法问题。</p>
-          </a>
-        </div>
-      </div>
-
-      <!-- Protocol Encyclopedia Ribbon -->
-      <div class="protocol-ribbon reveal">
-        <span class="ribbon-label">协议百科直达</span>
-        <div class="ribbon-links">
-          <a href="/articles/ss-airport-guide/">SS / Shadowsocks</a>
-          <a href="/articles/ssr-airport-guide/">SSR</a>
-          <a href="/articles/v2ray-airport-guide/">V2Ray / VMess</a>
-          <a href="/articles/vless-protocol-guide/">VLESS</a>
-          <a href="/articles/trojan-airport-guide/">Trojan</a>
-          <a href="/articles/sing-box-complete-guide/">sing-box</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. MIST-WHITE CURATED EDITORIAL MAGAZINE ARTICLES -->
-  <section class="band-mist articles-band">
-    <div class="container">
-      <div class="band-header reveal">
-        <div>
-          <span class="eyebrow">EDITORIAL JOURNAL · 深度原创内容</span>
-          <h2 class="section-h2 font-display">年度支柱指南与专题精选</h2>
-        </div>
-        <a href="/guides/" class="btn btn-ink">查看全部 {allArticles.length} 篇文章 →</a>
-      </div>
-
-      <!-- Pillar Stories Asymmetric Grid -->
-      <div class="magazine-grid reveal">
-        {pillarArticles.slice(0, 3).map((article, idx) => (
-          <a
-            href={`/articles/${article.id}/`}
-            class:list={['mag-card tilt-card', idx === 0 ? 'mag-lead' : 'mag-side']}
-          >
-            <span class="mag-cat">{article.data.categoryLabel}</span>
-            <h3 class="font-display">{article.data.title}</h3>
-            <p>{article.data.description}</p>
-            <div class="mag-foot">
-              <span>更新于 {article.data.updatedAt}</span>
-              <span>阅读全文 →</span>
-            </div>
-          </a>
-        ))}
-      </div>
-
-      <!-- Horizontal Scrollable Editorial Rail -->
-      <div class="rail-header reveal">
-        <h3>近期深度专题与排障文档（可横向滑动）</h3>
-        <div class="rail-controls">
-          <button type="button" class="rail-btn" id="rail-prev" aria-label="向左滚动">←</button>
-          <button type="button" class="rail-btn" id="rail-next" aria-label="向右滚动">→</button>
-        </div>
-      </div>
-
-      <div class="article-rail" id="article-rail">
-        {recentArticles.map((article) => (
-          <a href={`/articles/${article.id}/`} class="rail-card">
-            <span class="rail-cat">{article.data.categoryLabel}</span>
-            <h4>{article.data.title}</h4>
-            <p>{article.data.description}</p>
-            <span class="rail-more">进入专题 →</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. FAQ ACCORDION ON INK-BLACK -->
-  <section class="band-dark faq-band">
-    <div class="container-narrow">
-      <div class="faq-head reveal">
-        <span class="eyebrow taro-accent">FREQUENTLY ASKED QUESTIONS</span>
-        <h2 class="section-h2 font-display">选购前最常问的 4 个问题</h2>
-      </div>
-
-      <div class="faq-list reveal">
-        {homeFaqs.map((item, i) => (
-          <details class="faq-item" open={i === 0}>
+      <div class="proto-accordion reveal">
+        {protocolCatalog.map((p, idx) => (
+          <details class="proto-row" open={idx === 0}>
             <summary>
-              <span class="faq-num font-serif-num">0{i + 1}</span>
-              <span class="faq-q">{item.q}</span>
-              <span class="faq-toggle" aria-hidden="true">+</span>
+              <span class="font-serif-num pr-num">P-0{idx + 1}</span>
+              <strong class="pr-id">{p.id}</strong>
+              <span class="pr-name">{p.name}</span>
+              <span class="pr-status">{p.status}</span>
+              <span class="pr-plus" aria-hidden="true">+</span>
             </summary>
-            <div class="faq-a">
-              <p>{item.a}</p>
+            <div class="pr-body">
+              <p>{p.desc}</p>
+              <a href={p.href} class="pr-link">阅读 {p.id} 完整技术词条（万字深度） →</a>
             </div>
           </details>
         ))}
       </div>
     </div>
   </section>
+
+  <!-- 模块 08：深度评测（编辑杂志式封面画报） -->
+  <section class="band-obsidian module-reviews">
+    <div class="container">
+      <div class="proto-head reveal">
+        <div>
+          <span class="eyebrow taro-text">MODULE 08 / IN-DEPTH BRAND REVIEWS</span>
+          <h2 class="mod-h2 font-display">六大机场品牌深度评测画报</h2>
+        </div>
+        <a href="/articles/airport-brands-directory/" class="btn btn-taro">品牌大全索引 →</a>
+      </div>
+
+      <div class="review-editorial-grid">
+        {reviewArticles.map(({ brand, article }, i) => (
+          <a
+            href={`/articles/${brand.reviewSlug}/`}
+            class:list={['rev-cover reveal', i % 3 === 0 ? 'rev-taro' : 'rev-ink']}
+          >
+            <div class="rev-top">
+              <span class="font-serif-num">RANK 0{i + 1} · {brand.brandCode}</span>
+              <span>深度评测 · 约 5,000 字</span>
+            </div>
+            <h3 class="font-display">{brand.brandName}</h3>
+            <p class="rev-desc">{article?.data.description}</p>
+            <div class="rev-meta">
+              <span>{brand.priceRange}</span>
+              <span>优惠码 {brand.promoCode || '见官网'}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 09：最新文章（混合尺寸编辑排布 + FAQ） -->
+  <section class="band-mist module-articles">
+    <div class="container">
+      <div class="proto-head reveal">
+        <div>
+          <span class="eyebrow">MODULE 09 / EDITORIAL JOURNAL</span>
+          <h2 class="mod-h2 font-display">2026–2027 梯子推荐与全站深度长文</h2>
+        </div>
+        <a href="/guides/" class="btn btn-ink">查看全部 {allArticles.length} 篇文章 →</a>
+      </div>
+
+      <!-- Mixed-Size Editorial Composition -->
+      <div class="mixed-layout reveal">
+        {leadArticle && (
+          <a href={`/articles/${leadArticle.id}/`} class="mix-hero">
+            <span class="mix-tag">年度核心支柱 · 万字长文</span>
+            <h3 class="font-display">{leadArticle.data.title}</h3>
+            <p>{leadArticle.data.description}</p>
+            <span class="mix-cta">进入阅读全文 →</span>
+          </a>
+        )}
+
+        <div class="mix-pair">
+          {secondaryArticles.map((art) => (
+            <a href={`/articles/${art.id}/`} class="mix-medium">
+              <span class="mix-cat">{art.data.categoryLabel}</span>
+              <h3 class="font-display">{art.data.title}</h3>
+              <p>{art.data.description}</p>
+              <span class="mix-more">阅读专题 →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Compact Numbered Editorial List -->
+      <div class="compact-index reveal">
+        <div class="ci-head">更多万字专题与排障文档</div>
+        <div class="ci-grid">
+          {indexArticles.map((art, i) => (
+            <a href={`/articles/${art.id}/`} class="ci-row">
+              <span class="font-serif-num ci-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="ci-title">{art.data.title}</span>
+              <span class="ci-cat">{art.data.categoryLabel}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Inline FAQ Accordion -->
+      <div class="home-faq-box reveal">
+        <h3 class="font-display">选购前最常问的 3 个问题</h3>
+        <div class="hfaq-list">
+          {homeFaqs.map((f, idx) => (
+            <details class="hfaq-item" open={idx === 0}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  /* Shared Section Headings */
-  .section-h2 {
-    margin: 0.65rem 0 0;
-    font-size: clamp(2rem, 4.4vw, 3.35rem);
-    line-height: 1.12;
-    font-weight: 900;
+  /* Floating Right Chapter Progress Rail (Desktop) */
+  .chapter-rail {
+    display: none;
   }
 
-  .taro-accent {
+  @media (min-width: 1280px) {
+    .chapter-rail {
+      position: fixed;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 105;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.5rem 0.3rem;
+      background: rgba(19, 17, 24, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-dark-strong);
+    }
+
+    :global(main .container) {
+      padding-right: 4.5rem;
+    }
+  }
+
+  .ch-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.35rem 0.45rem;
+    color: var(--muted-lilac);
+    font-size: 0.72rem;
+    border-left: 2px solid transparent;
+  }
+
+  .ch-dot.is-active,
+  .ch-dot:hover {
+    color: var(--ink-black);
+    background: var(--taro-purple);
+  }
+
+  .ch-tip {
+    font-size: 0.62rem;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.08em;
+    margin-top: 0.2rem;
+  }
+
+  /* Shared Module Typography */
+  .taro-text {
     color: var(--taro-purple);
   }
 
-  .band-header {
+  .mod-h2 {
+    margin: 0.45rem 0 0;
+    font-size: clamp(1.85rem, 3.8vw, 3rem);
+    line-height: 1.14;
+    font-weight: 900;
+  }
+
+  .chapter-head,
+  .proto-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -534,865 +695,962 @@ const faqSchema = {
     margin-bottom: 2.5rem;
   }
 
-  .band-sub {
-    margin: 0.75rem 0 0;
-    color: var(--muted-lilac);
-    max-width: 60ch;
-    font-size: 0.96rem;
-  }
-
-  .band-sub code {
-    color: var(--taro-light);
-    background: var(--obsidian);
-    padding: 0.1rem 0.45rem;
-    border-radius: 4px;
-    font-size: 0.85em;
-  }
-
-  /* 2. Manifesto Band (Taro Purple) */
-  .manifesto-band {
-    padding: clamp(4rem, 8vw, 6.5rem) 0;
-  }
-
-  .manifesto-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
+  .ch-kicker {
+    display: flex;
     align-items: center;
+    gap: 1.15rem;
   }
 
-  @media (min-width: 960px) {
-    .manifesto-grid {
-      grid-template-columns: 1.2fr 1fr;
-      gap: 4rem;
-    }
+  .ch-big-num {
+    font-size: clamp(3.2rem, 6vw, 5.2rem);
+    line-height: 0.85;
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--taro-purple);
+    flex-shrink: 0;
   }
 
-  .manifesto-lead {
-    margin: 1.25rem 0 1.8rem;
-    font-size: 1.06rem;
-    color: var(--body-ink);
-    max-width: 54ch;
+  .ch-num-ink {
+    -webkit-text-stroke: 1.5px var(--ink-black);
   }
 
-  .manifesto-actions {
+  .btn-sm {
+    padding: 0.5rem 0.95rem;
+    font-size: 0.82rem;
+  }
+
+  /* 模块 02：目录式品牌列表 */
+  .module-directory {
+    padding: clamp(4rem, 7vw, 6.2rem) 0;
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .dir-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.85rem;
+    gap: 0.45rem;
   }
 
-  .metrics-mosaic {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-
-  .metric-block {
-    padding: 1.65rem 1.4rem;
-    border-radius: var(--radius-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-
-  .metric-dark {
-    background: var(--ink-black);
-    color: var(--taro-light);
-  }
-
-  .metric-light {
-    background: rgba(244, 240, 248, 0.72);
-    color: var(--ink-black);
-    border: 1px solid rgba(23, 21, 29, 0.14);
-  }
-
-  .metric-num {
-    font-size: clamp(2.1rem, 4vw, 3.1rem);
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  .metric-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    opacity: 0.88;
-  }
-
-  .journey-strip {
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(23, 21, 29, 0.2);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-  }
-
-  .journey-strip a {
+  .dir-fbtn {
     padding: 0.45rem 0.95rem;
-    border-radius: var(--radius-pill);
-    background: rgba(23, 21, 29, 0.1);
-    color: var(--ink-black);
-    font-weight: 700;
-    font-size: 0.85rem;
-  }
-
-  .journey-strip a:hover {
-    background: var(--ink-black);
-    color: var(--taro-light);
-  }
-
-  /* 3. Brands Band */
-  .brands-band {
-    padding: clamp(4.5rem, 8vw, 7rem) 0;
-  }
-
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .filter-btn {
-    padding: 0.5rem 1rem;
-    border-radius: var(--radius-pill);
     background: var(--obsidian);
-    border: 1px solid var(--border-dark);
+    border: 1px solid var(--border-dark-strong);
     color: var(--muted-lilac);
-    font-size: 0.86rem;
-    font-weight: 600;
+    font-size: 0.84rem;
+    font-weight: 700;
   }
 
-  .filter-btn.is-active,
-  .filter-btn:hover {
+  .dir-fbtn.is-active,
+  .dir-fbtn:hover {
     background: var(--taro-purple);
     color: var(--ink-black);
     border-color: var(--taro-purple);
   }
 
-  .spotlight-spread {
+  .archive-ledger {
+    border-top: 2px solid var(--taro-purple);
+  }
+
+  .ledger-entry {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    gap: 1.25rem;
+    padding: 1.85rem 0;
+    border-bottom: 1px solid var(--border-dark);
+    align-items: start;
   }
 
   @media (min-width: 960px) {
-    .spotlight-spread {
-      grid-template-columns: 1.12fr 0.88fr;
+    .ledger-entry {
+      grid-template-columns: 96px 1.35fr 1fr 165px;
+      gap: 2rem;
     }
   }
 
-  .spotlight-card {
-    padding: clamp(1.6rem, 3.2vw, 2.5rem);
-    border-radius: var(--radius-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .spotlight-taro {
-    background: linear-gradient(150deg, var(--taro-purple) 0%, var(--taro-light) 100%);
-    color: var(--ink-black);
-  }
-
-  .spotlight-obsidian {
-    background: linear-gradient(155deg, var(--obsidian) 0%, #2F253E 100%);
-    color: var(--mist-white);
-    border: 1px solid var(--border-dark-strong);
-  }
-
-  .spotlight-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-
-  .brand-code {
-    font-size: 1.05rem;
-    font-style: italic;
-    font-weight: 700;
-  }
-
-  .verify-badge {
-    font-size: 0.76rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: var(--radius-pill);
-    background: rgba(23, 21, 29, 0.16);
-    font-weight: 600;
-  }
-
-  .spotlight-obsidian .verify-badge {
-    background: rgba(185, 154, 231, 0.16);
-    color: var(--taro-light);
-  }
-
-  .spotlight-name {
-    margin: 0;
-    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-    line-height: 1.1;
-  }
-
-  .spotlight-tagline {
-    margin: 0;
-    font-weight: 700;
-    font-size: 1.02rem;
-  }
-
-  .spotlight-summary {
-    margin: 0;
-    font-size: 0.92rem;
-    opacity: 0.88;
-  }
-
-  .spotlight-meta-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 0.9rem;
-    padding: 1rem 0;
-    border-top: 1px solid currentColor;
-    border-bottom: 1px solid currentColor;
-    border-color: rgba(114, 85, 143, 0.28);
-  }
-
-  .meta-k {
+  .le-num span {
     display: block;
-    font-size: 0.74rem;
-    opacity: 0.72;
-    margin-bottom: 0.2rem;
-  }
-
-  .promo-copy-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.22rem 0.65rem;
-    border-radius: var(--radius-sm);
-    background: var(--ink-black);
-    color: var(--taro-light);
-    font-family: var(--font-mono);
-    font-size: 0.86rem;
-    font-weight: 700;
-  }
-
-  .promo-copy-btn span {
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
+    font-size: 2.6rem;
+    line-height: 0.9;
+    font-style: italic;
     color: var(--taro-purple);
   }
 
-  .spotlight-actions {
+  .le-num small {
+    font-size: 0.72rem;
+    color: var(--muted-lilac);
+    letter-spacing: 0.1em;
+  }
+
+  .le-identity h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.7rem;
+    color: var(--mist-white);
+  }
+
+  .le-identity h3 a:hover {
+    color: var(--taro-light);
+  }
+
+  .le-tag {
+    margin: 0 0 0.5rem;
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.94rem;
+  }
+
+  .le-sum {
+    margin: 0;
+    color: var(--muted-lilac);
+    font-size: 0.88rem;
+  }
+
+  .le-specs {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border-dark);
+    font-size: 0.84rem;
+  }
+
+  .le-spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .le-spec-row span {
+    color: var(--muted-lilac);
+    flex-shrink: 0;
+  }
+
+  .le-spec-row strong {
+    text-align: right;
+    color: var(--mist-white);
+  }
+
+  .le-copy {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--taro-light);
+    background: var(--obsidian);
+    padding: 0.12rem 0.5rem;
+    border: 1px solid var(--taro-purple);
+  }
+
+  .le-copy em {
+    font-style: normal;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    color: var(--taro-purple);
+    margin-left: 0.3rem;
+  }
+
+  .le-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .le-ext {
+    font-size: 0.8rem;
+    color: var(--taro-light);
+    text-align: center;
+    text-decoration: underline;
+    padding-top: 0.2rem;
+  }
+
+  .dir-footer {
+    margin-top: 2.25rem;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: auto;
+    gap: 0.85rem;
   }
 
-  .official-link {
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  /* 模块 03：大面积香芋紫纵向排名榜单 */
+  .module-ranking {
+    padding: clamp(4rem, 7vw, 6rem) 0;
   }
 
-  /* Ledger Runway for Remaining Brands */
-  .ledger-list {
-    display: grid;
-    gap: 0.9rem;
-  }
-
-  .ledger-row {
+  .rank-top {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
-    align-items: center;
-    padding: 1.35rem 1.5rem;
-    border-radius: var(--radius-md);
-    background: var(--obsidian);
-    border: 1px solid var(--border-dark);
-    transition: border-color var(--duration-fast), transform var(--duration-fast);
-  }
-
-  .ledger-row:hover {
-    border-color: var(--taro-purple);
-    transform: translateX(4px);
+    gap: 1.25rem;
+    align-items: end;
+    margin-bottom: 2rem;
   }
 
   @media (min-width: 900px) {
-    .ledger-row {
-      grid-template-columns: 140px 1.4fr 1fr auto;
+    .rank-top {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .rank-disclosure {
+    padding: 0.9rem 1.1rem;
+    background: rgba(23, 21, 29, 0.1);
+    border-left: 3px solid var(--ink-black);
+    font-size: 0.86rem;
+    color: var(--ink-black);
+  }
+
+  .vrank-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink-black);
+  }
+
+  .vrank-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(23, 21, 29, 0.24);
+    align-items: center;
+  }
+
+  @media (min-width: 860px) {
+    .vrank-row {
+      grid-template-columns: 72px 1.2fr 1.5fr auto;
       gap: 1.5rem;
     }
   }
 
-  .ledger-code {
-    display: block;
-    color: var(--taro-purple);
+  .vrank-pos {
+    font-size: 2rem;
+    font-weight: 700;
     font-style: italic;
-    font-size: 1.05rem;
-    margin-bottom: 0.3rem;
+    color: var(--ink-black);
   }
 
-  .billing-pills {
+  .vrank-brand a {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--ink-black);
+  }
+
+  .vrank-brand span {
+    font-size: 0.84rem;
+    color: var(--body-ink);
+  }
+
+  .vrank-data {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-black);
   }
 
-  .billing-pill {
-    font-size: 0.72rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: var(--radius-pill);
-    background: rgba(185, 154, 231, 0.14);
+  .vrank-link {
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 0.45rem 0.9rem;
+    background: var(--ink-black);
     color: var(--taro-light);
+    white-space: nowrap;
+    width: fit-content;
   }
 
-  .ledger-main h3 {
-    margin: 0 0 0.25rem;
+  .rank-foot {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  /* 模块 04：线路知识档案（横向大型独立条带） */
+  .module-lines {
+    padding-top: clamp(4rem, 7vw, 6rem);
+  }
+
+  .lines-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2.2rem;
+  }
+
+  .line-strips {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .line-strip {
+    display: block;
+    padding: clamp(1.8rem, 3.2vw, 2.6rem) 0;
+    border-top: 1px solid rgba(185, 154, 231, 0.25);
+    transition: padding-left var(--duration-fast) var(--ease-editorial);
+  }
+
+  .line-strip:hover {
+    padding-left: 0.6rem;
+  }
+
+  .strip-ink { background: var(--ink-black); color: var(--mist-white); }
+  .strip-taro { background: var(--taro-purple); color: var(--ink-black); }
+  .strip-obsidian { background: var(--obsidian); color: var(--mist-white); }
+  .strip-deep { background: #3B2A52; color: var(--mist-white); }
+  .strip-mist { background: var(--mist-white); color: var(--ink-black); }
+
+  .strip-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .strip-inner {
+      grid-template-columns: 140px 220px 1fr auto;
+      gap: 2rem;
+    }
+  }
+
+  .strip-code span {
+    display: block;
+    font-size: 1.4rem;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .strip-code small {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    opacity: 0.72;
+  }
+
+  .strip-title h3 {
+    margin: 0;
+    font-size: 1.65rem;
+  }
+
+  .strip-body p {
+    margin: 0 0 0.35rem;
+    font-size: 0.92rem;
+    opacity: 0.9;
+  }
+
+  .strip-focus {
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.8;
+  }
+
+  .strip-go {
+    font-weight: 800;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  /* 模块 05：IP 类型图鉴（图解式矩阵） */
+  .module-ip {
+    padding: clamp(4rem, 7vw, 6rem) 0;
+  }
+
+  .ip-head {
+    margin-bottom: 2rem;
+  }
+
+  .ip-sub {
+    margin: 0.6rem 0 0;
+    color: var(--muted-lilac);
+    max-width: 60ch;
+  }
+
+  .ip-axis-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    background: linear-gradient(90deg, var(--obsidian), var(--deep-purple), var(--taro-purple));
+    color: var(--mist-white);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 1px;
+  }
+
+  .ip-matrix {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    border: 1px solid var(--border-dark-strong);
+  }
+
+  .ip-col {
+    padding: 1.6rem 1.35rem;
+    background: var(--obsidian);
+    border-right: 1px solid var(--border-dark);
+    border-bottom: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ip-col:hover {
+    background: #2C2638;
+  }
+
+  .ip-col-head span {
+    color: var(--taro-purple);
+    font-style: italic;
+    font-size: 0.9rem;
+  }
+
+  .ip-col-head h3 {
+    margin: 0.25rem 0 0.15rem;
     font-size: 1.35rem;
     color: var(--mist-white);
   }
 
-  .ledger-main p {
+  .ip-col-head small {
+    font-size: 0.75rem;
+    color: var(--muted-lilac);
+  }
+
+  .ip-dl {
     margin: 0;
-    font-size: 0.88rem;
-    color: var(--muted-lilac);
-  }
-
-  .ledger-spec strong {
-    display: block;
-    color: var(--taro-light);
-    font-size: 0.98rem;
-  }
-
-  .spec-sub {
-    font-size: 0.8rem;
-    color: var(--muted-lilac);
-  }
-
-  .ledger-cta {
-    display: flex;
-    gap: 0.55rem;
-  }
-
-  .btn-sm {
-    padding: 0.55rem 1.05rem;
-    font-size: 0.85rem;
-  }
-
-  .band-footer-cta {
-    margin-top: 2.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.9rem;
-    justify-content: center;
-  }
-
-  /* 4. Line & IP Atlas */
-  .atlas-band {
-    padding: clamp(4.5rem, 8vw, 6.8rem) 0;
-  }
-
-  .atlas-header {
-    margin-bottom: 2.2rem;
-  }
-
-  .atlas-asymmetric-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 0.65rem;
+    font-size: 0.84rem;
   }
 
-  @media (min-width: 900px) {
-    .atlas-asymmetric-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .tile-tall {
-      grid-row: span 2;
-    }
-
-    .tile-wide {
-      grid-column: span 2;
-    }
-  }
-
-  .atlas-tile {
-    padding: 2rem;
-    border-radius: var(--radius-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-    min-height: 220px;
-  }
-
-  .tile-ink {
-    background: var(--ink-black);
-    color: var(--mist-white);
-  }
-
-  .tile-obsidian {
-    background: var(--obsidian);
-    color: var(--mist-white);
-    border: 1px solid rgba(216, 197, 242, 0.35);
-  }
-
-  .tile-mist {
-    background: var(--mist-white);
-    color: var(--ink-black);
-  }
-
-  .tile-num {
-    font-size: 1.4rem;
-    font-style: italic;
+  .ip-dl dt {
+    font-size: 0.72rem;
     color: var(--taro-purple);
-  }
-
-  .tile-mist .tile-num {
-    color: var(--deep-purple);
-  }
-
-  .atlas-tile h3 {
-    margin: 0;
-    font-size: 1.45rem;
-    line-height: 1.25;
-  }
-
-  .atlas-tile p {
-    margin: 0;
-    font-size: 0.93rem;
-    opacity: 0.85;
-  }
-
-  .tile-arrow {
-    margin-top: auto;
     font-weight: 700;
-    font-size: 0.9rem;
+  }
+
+  .ip-dl dd {
+    margin: 0.1rem 0 0;
+    color: var(--mist-white);
+  }
+
+  .ip-link {
+    margin-top: auto;
+    font-size: 0.84rem;
+    font-weight: 800;
     color: var(--taro-light);
   }
 
-  .tile-mist .tile-arrow {
-    color: var(--deep-purple);
+  /* 模块 06：客户端中心（设备式专题布局） */
+  .module-clients {
+    padding: clamp(4rem, 7vw, 6rem) 0;
   }
 
-  /* 5. Clients & Protocols */
-  .clients-band {
-    padding: clamp(4.5rem, 8vw, 6.8rem) 0;
-  }
-
-  .os-tabs {
+  .device-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
   }
 
-  .os-tab {
+  .dev-tab {
     padding: 0.55rem 1.15rem;
-    border-radius: var(--radius-pill);
-    background: var(--ink-black);
-    border: 1px solid var(--border-dark);
-    color: var(--muted-lilac);
-    font-weight: 700;
-    font-size: 0.88rem;
-  }
-
-  .os-tab.is-active,
-  .os-tab:hover {
-    background: var(--taro-purple);
+    background: rgba(23, 21, 29, 0.12);
+    border: 1px solid var(--ink-black);
     color: var(--ink-black);
-    border-color: var(--taro-purple);
+    font-weight: 800;
+    font-size: 0.86rem;
   }
 
-  .os-panel {
+  .dev-tab.is-active,
+  .dev-tab:hover {
+    background: var(--ink-black);
+    color: var(--taro-light);
+  }
+
+  .device-pane {
     display: none;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 1.1rem;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    background: var(--ink-black);
+    color: var(--mist-white);
+    padding: clamp(1.5rem, 3vw, 2.4rem);
+    border: 2px solid var(--ink-black);
   }
 
-  .os-panel.is-active {
+  .device-pane.is-active {
     display: grid;
   }
 
-  .client-card {
-    padding: 1.55rem;
-    border-radius: var(--radius-md);
-    background: var(--ink-black);
-    border: 1px solid var(--border-dark);
+  @media (min-width: 900px) {
+    .device-pane.is-active {
+      grid-template-columns: 1fr 1.25fr;
+      gap: 2.25rem;
+    }
+  }
+
+  .dev-frame {
+    padding: 1.5rem;
+    background: var(--obsidian);
+    border: 1px solid var(--taro-purple);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.9rem;
   }
 
-  .client-card:hover {
-    border-color: var(--taro-purple);
-    transform: translateY(-3px);
-  }
-
-  .client-card-taro {
-    background: var(--taro-purple);
-    color: var(--ink-black);
-    border-color: var(--taro-purple);
-  }
-
-  .client-tag {
-    font-size: 0.74rem;
-    font-weight: 700;
+  .dev-chrome {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
     color: var(--taro-purple);
-    letter-spacing: 0.06em;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border-dark);
   }
 
-  .client-card-taro .client-tag {
-    color: var(--ink-black);
-  }
-
-  .client-card h3 {
+  .dev-frame h3 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 1.65rem;
   }
 
-  .client-card p {
+  .dev-frame p {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     color: var(--muted-lilac);
   }
 
-  .client-card-taro p {
-    color: var(--body-ink);
+  .dev-frame .btn {
+    margin-top: auto;
+    width: fit-content;
   }
 
-  .protocol-ribbon {
-    margin-top: 2.5rem;
-    padding: 1.25rem 1.5rem;
-    border-radius: var(--radius-md);
-    background: var(--ink-black);
-    border: 1px solid var(--border-dark-strong);
+  .dev-links {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .dev-links a {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .ribbon-label {
-    font-weight: 800;
-    color: var(--taro-purple);
-    font-size: 0.92rem;
-  }
-
-  .ribbon-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-  }
-
-  .ribbon-links a {
-    padding: 0.4rem 0.9rem;
-    border-radius: var(--radius-pill);
+    flex-direction: column;
+    padding: 1rem 1.15rem;
     background: var(--obsidian);
+    border-left: 3px solid var(--taro-purple);
+  }
+
+  .dev-links a:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .dev-links strong {
+    font-size: 1.02rem;
+  }
+
+  .dev-links span {
+    font-size: 0.83rem;
+    color: var(--muted-lilac);
+    margin-top: 0.2rem;
+  }
+
+  .dev-links a:hover span {
+    color: var(--ink-black);
+  }
+
+  /* 模块 07：代理协议百科（纵向可展开目录） */
+  .module-protocols {
+    padding: clamp(4rem, 7vw, 6rem) 0;
+  }
+
+  .proto-accordion {
+    border-top: 2px solid var(--taro-purple);
+  }
+
+  .proto-row {
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .proto-row summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.25rem 0.5rem;
+    display: grid;
+    grid-template-columns: 56px 95px 1fr auto 28px;
+    gap: 0.85rem;
+    align-items: center;
+  }
+
+  .proto-row summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .proto-row summary {
+      grid-template-columns: 44px 72px 1fr 24px;
+    }
+    .pr-status {
+      display: none;
+    }
+  }
+
+  .pr-num {
+    color: var(--taro-purple);
+    font-style: italic;
+  }
+
+  .pr-id {
+    font-size: 1.1rem;
     color: var(--taro-light);
-    font-size: 0.84rem;
+  }
+
+  .pr-name {
+    color: var(--mist-white);
     font-weight: 600;
   }
 
-  .ribbon-links a:hover {
-    background: var(--taro-purple);
-    color: var(--ink-black);
-  }
-
-  /* 6. Mist-White Editorial Magazine Articles */
-  .articles-band {
-    padding: clamp(4.5rem, 8vw, 6.8rem) 0;
-  }
-
-  .magazine-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    margin-bottom: 3rem;
-  }
-
-  @media (min-width: 920px) {
-    .magazine-grid {
-      grid-template-columns: 1.35fr 1fr;
-      grid-template-rows: auto auto;
-    }
-
-    .mag-lead {
-      grid-row: span 2;
-    }
-  }
-
-  .mag-card {
-    padding: 2rem;
-    border-radius: var(--radius-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-
-  .mag-lead {
-    background: var(--ink-black);
-    color: var(--mist-white);
-  }
-
-  .mag-side {
-    background: #FFFFFF;
-    color: var(--ink-black);
-    border: 1px solid var(--border-mist);
-  }
-
-  .mag-cat {
-    display: inline-block;
-    width: fit-content;
+  .pr-status {
     font-size: 0.76rem;
-    font-weight: 700;
-    padding: 0.25rem 0.7rem;
-    border-radius: var(--radius-pill);
-    background: var(--taro-purple);
-    color: var(--ink-black);
-  }
-
-  .mag-card h3 {
-    margin: 0;
-    font-size: clamp(1.35rem, 2.3vw, 1.95rem);
-    line-height: 1.25;
-  }
-
-  .mag-card p {
-    margin: 0;
-    font-size: 0.94rem;
-    opacity: 0.85;
-  }
-
-  .mag-foot {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: var(--taro-light);
-  }
-
-  .mag-side .mag-foot {
-    color: var(--deep-purple);
-  }
-
-  .rail-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1.1rem;
-  }
-
-  .rail-header h3 {
-    margin: 0;
-    font-size: 1.1rem;
-    color: var(--ink-black);
-  }
-
-  .rail-controls {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .rail-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-pill);
-    background: var(--ink-black);
-    color: var(--taro-light);
-    font-weight: 700;
-  }
-
-  .article-rail {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 0.85rem;
-  }
-
-  .rail-card {
-    flex: 0 0 min(300px, 82vw);
-    scroll-snap-align: start;
-    padding: 1.4rem;
-    border-radius: var(--radius-md);
-    background: #FFFFFF;
-    border: 1px solid var(--border-mist);
-    color: var(--ink-black);
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .rail-card:hover {
-    border-color: var(--deep-purple);
-    transform: translateY(-3px);
-  }
-
-  .rail-cat {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--deep-purple);
-  }
-
-  .rail-card h4 {
-    margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.35;
-  }
-
-  .rail-card p {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--body-ink);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .rail-more {
-    margin-top: auto;
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: var(--deep-purple);
-  }
-
-  /* 7. FAQ Accordion */
-  .faq-band {
-    padding: clamp(4.5rem, 8vw, 6.5rem) 0;
-  }
-
-  .faq-head {
-    margin-bottom: 2rem;
-  }
-
-  .faq-list {
-    display: grid;
-    gap: 0.85rem;
-  }
-
-  .faq-item {
+    padding: 0.18rem 0.6rem;
     background: var(--obsidian);
-    border: 1px solid var(--border-dark);
-    border-radius: var(--radius-md);
-    padding: 0 1.35rem;
+    border: 1px solid var(--border-dark-strong);
+    color: var(--taro-light);
   }
 
-  .faq-item[open] {
-    border-color: var(--taro-purple);
-  }
-
-  .faq-item summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 1.2rem 0;
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    font-weight: 700;
-    color: var(--mist-white);
-  }
-
-  .faq-item summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .faq-num {
-    color: var(--taro-purple);
-    font-style: italic;
-    font-size: 1.1rem;
-  }
-
-  .faq-q {
-    flex: 1;
-  }
-
-  .faq-toggle {
-    color: var(--taro-purple);
+  .pr-plus {
     font-size: 1.3rem;
+    color: var(--taro-purple);
+    text-align: center;
     transition: transform var(--duration-fast);
   }
 
-  .faq-item[open] .faq-toggle {
+  .proto-row[open] .pr-plus {
     transform: rotate(45deg);
   }
 
-  .faq-a {
-    padding: 0 0 1.25rem 2.1rem;
+  .pr-body {
+    padding: 0 0.5rem 1.4rem 3.8rem;
+  }
+
+  .pr-body p {
+    margin: 0 0 0.75rem;
     color: var(--muted-lilac);
+    max-width: 68ch;
+  }
+
+  .pr-link {
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: underline;
+  }
+
+  /* 模块 08：深度评测画报 */
+  .module-reviews {
+    padding: clamp(4rem, 7vw, 6rem) 0;
+  }
+
+  .review-editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .rev-cover {
+    padding: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 250px;
+    transition: transform var(--duration-fast);
+  }
+
+  .rev-cover:hover {
+    transform: translateY(-4px);
+  }
+
+  .rev-taro {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .rev-ink {
+    background: var(--ink-black);
+    color: var(--mist-white);
+    border: 1px solid var(--border-dark-strong);
+  }
+
+  .rev-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.82;
+  }
+
+  .rev-cover h3 {
+    margin: 0;
+    font-size: 1.9rem;
+  }
+
+  .rev-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    opacity: 0.88;
+  }
+
+  .rev-meta {
+    margin-top: auto;
+    padding-top: 0.8rem;
+    border-top: 1px solid currentColor;
+    border-color: rgba(114, 85, 143, 0.35);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* 模块 09：最新文章（混合尺寸排版 + FAQ） */
+  .module-articles {
+    padding: clamp(4rem, 7vw, 6rem) 0;
+  }
+
+  .mixed-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (min-width: 920px) {
+    .mixed-layout {
+      grid-template-columns: 1.35fr 1fr;
+    }
+  }
+
+  .mix-hero {
+    padding: clamp(1.8rem, 3.5vw, 2.75rem);
+    background: var(--ink-black);
+    color: var(--mist-white);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border-left: 5px solid var(--taro-purple);
+  }
+
+  .mix-tag {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--taro-purple);
+    letter-spacing: 0.08em;
+  }
+
+  .mix-hero h3 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    line-height: 1.2;
+  }
+
+  .mix-hero p {
+    margin: 0;
+    color: var(--muted-lilac);
+  }
+
+  .mix-cta {
+    margin-top: auto;
+    color: var(--taro-light);
+    font-weight: 800;
+  }
+
+  .mix-pair {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .mix-medium {
+    padding: 1.5rem;
+    background: #FFFFFF;
+    border: 1px solid var(--border-mist);
+    color: var(--ink-black);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .mix-medium:hover {
+    border-color: var(--deep-purple);
+  }
+
+  .mix-cat {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--deep-purple);
+  }
+
+  .mix-medium h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .mix-medium p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--body-ink);
+  }
+
+  .mix-more {
+    margin-top: auto;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--deep-purple);
+  }
+
+  .compact-index {
+    margin-bottom: 2.5rem;
+    border-top: 2px solid var(--ink-black);
+  }
+
+  .ci-head {
+    padding: 0.85rem 0;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--deep-purple);
+  }
+
+  .ci-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 820px) {
+    .ci-grid {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+  }
+
+  .ci-row {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 0.65rem;
+    align-items: baseline;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border-mist);
+    color: var(--ink-black);
+  }
+
+  .ci-row:hover .ci-title {
+    color: var(--deep-purple);
+  }
+
+  .ci-num {
+    color: var(--deep-purple);
+    font-style: italic;
+    font-size: 0.86rem;
+  }
+
+  .ci-title {
+    font-weight: 700;
     font-size: 0.94rem;
   }
 
-  .faq-a p {
-    margin: 0;
+  .ci-cat {
+    font-size: 0.74rem;
+    color: var(--body-ink);
+  }
+
+  .home-faq-box {
+    padding: 1.8rem;
+    background: var(--ink-black);
+    color: var(--mist-white);
+  }
+
+  .home-faq-box h3 {
+    margin: 0 0 1rem;
+    color: var(--taro-light);
+    font-size: 1.35rem;
+  }
+
+  .hfaq-list {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .hfaq-item {
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark);
+    padding: 0.9rem 1.1rem;
+  }
+
+  .hfaq-item summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .hfaq-item p {
+    margin: 0.6rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted-lilac);
   }
 </style>
 
 <script>
-  // Brand Billing Filter
-  const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const brandCards = document.querySelectorAll<HTMLElement>('[data-brand-card]');
+  // 1. Vertical Chapter Indicator Scroll Spy
+  const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter]'));
+  const chDots = Array.from(document.querySelectorAll<HTMLAnchorElement>('.ch-dot'));
 
-  filterBtns.forEach((btn) => {
+  if ('IntersectionObserver' in window && chapters.length) {
+    const chObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = (entry.target as HTMLElement).dataset.chapter;
+            chDots.forEach((d) => d.classList.toggle('is-active', d.dataset.chTarget === id));
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px' }
+    );
+    chapters.forEach((c) => chObs.observe(c));
+  }
+
+  // 2. Directory Billing Filter
+  const dirBtns = document.querySelectorAll<HTMLButtonElement>('.dir-fbtn');
+  const ledgerRows = document.querySelectorAll<HTMLElement>('#home-brand-ledger .ledger-entry');
+
+  dirBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.billing || 'all';
-      filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      brandCards.forEach((card) => {
-        const types = (card.dataset.billingTypes || '').split(',');
-        const show = target === 'all' || types.includes(target);
-        card.style.display = show ? '' : 'none';
+      const billing = btn.dataset.billing || 'all';
+      dirBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      ledgerRows.forEach((row) => {
+        const list = (row.dataset.billingTypes || '').split(',');
+        row.style.display = billing === 'all' || list.includes(billing) ? '' : 'none';
       });
     });
   });
 
-  // Promo Code Copy
-  document.querySelectorAll<HTMLButtonElement>('.promo-copy-btn').forEach((btn) => {
+  // 3. Promo Code Copy
+  document.querySelectorAll<HTMLButtonElement>('.le-copy').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const code = btn.dataset.copy || '';
       try {
         await navigator.clipboard.writeText(code);
-        const span = btn.querySelector('span');
-        if (span) {
-          span.textContent = '已复制';
-          setTimeout(() => {
-            span.textContent = '复制';
-          }, 1600);
+        const em = btn.querySelector('em');
+        if (em) {
+          em.textContent = '已复制';
+          setTimeout(() => (em.textContent = '复制'), 1500);
         }
-      } catch {
-        // Fallback ignore
-      }
+      } catch {}
     });
   });
 
-  // OS Client Tabs
-  const osTabs = document.querySelectorAll<HTMLButtonElement>('.os-tab');
-  const osPanels = document.querySelectorAll<HTMLElement>('[data-os-panel]');
+  // 4. Device Client Tabs
+  const devTabs = document.querySelectorAll<HTMLButtonElement>('.dev-tab');
+  const devPanes = document.querySelectorAll<HTMLElement>('[data-dev-pane]');
 
-  osTabs.forEach((tab) => {
+  devTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const os = tab.dataset.os;
-      osTabs.forEach((t) => {
+      const target = tab.dataset.dev;
+      devTabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('is-active', active);
         t.setAttribute('aria-selected', String(active));
       });
-      osPanels.forEach((p) => {
-        p.classList.toggle('is-active', p.dataset.osPanel === os);
-      });
+      devPanes.forEach((p) => p.classList.toggle('is-active', p.dataset.devPane === target));
     });
-  });
-
-  // Horizontal Article Rail Controls
-  const rail = document.getElementById('article-rail');
-  document.getElementById('rail-prev')?.addEventListener('click', () => {
-    rail?.scrollBy({ left: -340, behavior: 'smooth' });
-  });
-  document.getElementById('rail-next')?.addEventListener('click', () => {
-    rail?.scrollBy({ left: 340, behavior: 'smooth' });
   });
 </script>

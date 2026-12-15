@@ -3,7 +3,7 @@ import '@fontsource/playfair-display/600.css';
 import '@fontsource/playfair-display/700.css';
 import '@fontsource/playfair-display/700-italic.css';
 import '@styles/global.css';
-import SiteHeader from '@components/Header/SiteHeader.astro';
+import VerticalNav from '@components/Navigation/VerticalNav.astro';
 import SiteFooter from '@components/Footer/SiteFooter.astro';
 import SearchModal from '@components/Search/SearchModal.astro';
 import { SITE } from '@data/site';
@@ -95,11 +95,22 @@ const allSchemas = [orgSchema, websiteSchema, ...schemas];
   </head>
   <body>
     <a href="#main-content" class="skip-link">跳转到正文内容</a>
-    <SiteHeader currentPath={Astro.url.pathname} />
-    <main id="main-content" data-pagefind-body={!noindex ? '' : undefined}>
-      <slot />
-    </main>
-    <SiteFooter />
+
+    <!-- Global Top Page Scroll Progress Bar -->
+    <div class="global-scroll-track" aria-hidden="true">
+      <div class="global-scroll-fill" id="global-scroll-fill"></div>
+    </div>
+
+    <div class="archive-shell">
+      <VerticalNav currentPath={Astro.url.pathname} />
+      <div class="archive-viewport">
+        <main id="main-content" data-pagefind-body={!noindex ? '' : undefined}>
+          <slot />
+        </main>
+        <SiteFooter />
+      </div>
+    </div>
+
     <SearchModal />
 
     <button type="button" class="back-to-top" id="back-to-top" aria-label="回到顶部" hidden>
@@ -107,31 +118,110 @@ const allSchemas = [orgSchema, websiteSchema, ...schemas];
     </button>
 
     <style>
+      .global-scroll-track {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        z-index: 180;
+        background: rgba(185, 154, 231, 0.14);
+        pointer-events: none;
+      }
+
+      @media (min-width: 1024px) {
+        .global-scroll-track {
+          left: var(--rail-width);
+        }
+      }
+
+      .global-scroll-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--deep-purple), var(--taro-purple), var(--taro-light));
+      }
+
+      .archive-shell {
+        min-height: 100vh;
+        width: 100%;
+      }
+
+      .archive-viewport {
+        min-width: 0;
+        width: 100%;
+      }
+
+      @media (min-width: 1024px) {
+        .archive-viewport {
+          margin-left: var(--rail-width);
+          width: calc(100% - var(--rail-width));
+        }
+      }
+
       .back-to-top {
         position: fixed;
         right: 1.35rem;
         bottom: 1.5rem;
-        z-index: 90;
-        width: 46px;
-        height: 46px;
-        border-radius: var(--radius-pill);
+        z-index: 110;
+        width: 44px;
+        height: 44px;
         background: var(--taro-purple);
         color: var(--ink-black);
         font-weight: 900;
-        font-size: 1.15rem;
-        box-shadow: 0 12px 30px rgba(23, 21, 29, 0.5);
-        border: 1.5px solid var(--ink-black);
+        font-size: 1.1rem;
+        border: 1px solid var(--ink-black);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
       }
 
       .back-to-top:hover {
         background: var(--taro-light);
-        transform: translateY(-3px);
+        transform: translateY(-2px);
       }
     </style>
 
     <script>
-      // 1. Scroll Reveal Observer
-      const revealEls = document.querySelectorAll('.reveal');
+      // 1. Global Scroll Progress & Back to Top
+      const scrollFill = document.getElementById('global-scroll-fill');
+      const btt = document.getElementById('back-to-top');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function onScroll() {
+        const doc = document.documentElement;
+        const max = Math.max(doc.scrollHeight - window.innerHeight, 1);
+        const pct = Math.min(Math.max((window.scrollY / max) * 100, 0), 100);
+        if (scrollFill) scrollFill.style.width = `${pct}%`;
+        if (btt) btt.hidden = window.scrollY < 420;
+
+        // Subtle Parallax for big numerals and 3D sculptural SVG
+        if (!reducedMotion) {
+          document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+            const speed = Number(el.dataset.parallax || '0.12');
+            const rect = el.getBoundingClientRect();
+            const offset = (window.innerHeight * 0.5 - rect.top) * speed;
+            el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+          });
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      btt?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      });
+
+      // 2. Scroll Reveal Observer (immediately reveal anything in or above viewport)
+      const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+      function revealVisibleNow() {
+        const vh = window.innerHeight || 900;
+        revealEls.forEach((el) => {
+          if (el.classList.contains('is-visible')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= vh + 140) {
+            el.classList.add('is-visible');
+          }
+        });
+      }
       if ('IntersectionObserver' in window && revealEls.length) {
         const io = new IntersectionObserver(
           (entries) => {
@@ -142,81 +232,14 @@ const allSchemas = [orgSchema, websiteSchema, ...schemas];
               }
             });
           },
-          { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+          { threshold: 0.01, rootMargin: '80px 0px 140px 0px' }
         );
         revealEls.forEach((el) => io.observe(el));
+        revealVisibleNow();
+        window.addEventListener('scroll', revealVisibleNow, { passive: true });
       } else {
         revealEls.forEach((el) => el.classList.add('is-visible'));
       }
-
-      // 2. Number Counter Animation
-      const counters = document.querySelectorAll<HTMLElement>('[data-counter]');
-      if ('IntersectionObserver' in window && counters.length) {
-        const cio = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const el = entry.target as HTMLElement;
-              const target = Number(el.dataset.counter || '0');
-              const suffix = el.dataset.suffix || '';
-              if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                el.textContent = `${target}${suffix}`;
-                cio.unobserve(el);
-                return;
-              }
-              const duration = 820;
-              const start = performance.now();
-              function tick(now: number) {
-                const progress = Math.min((now - start) / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                el.textContent = `${Math.round(target * eased)}${suffix}`;
-                if (progress < 1) requestAnimationFrame(tick);
-              }
-              requestAnimationFrame(tick);
-              cio.unobserve(el);
-            });
-          },
-          { threshold: 0.35 }
-        );
-        counters.forEach((c) => cio.observe(c));
-      }
-
-      // 3. Subtle 3D Card Tilt & Purple Spotlight Follow
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.querySelectorAll<HTMLElement>('.tilt-card').forEach((card) => {
-          card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = (e.clientX - rect.left) / rect.width - 0.5;
-            const y = (e.clientY - rect.top) / rect.height - 0.5;
-            card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-3px)`;
-          });
-          card.addEventListener('mouseleave', () => {
-            card.style.transform = '';
-          });
-        });
-
-        document.querySelectorAll<HTMLElement>('.glow-stage').forEach((stage) => {
-          stage.addEventListener('mousemove', (e) => {
-            const rect = stage.getBoundingClientRect();
-            stage.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-            stage.style.setProperty('--my', `${e.clientY - rect.top}px`);
-          });
-        });
-      }
-
-      // 4. Back to Top
-      const btt = document.getElementById('back-to-top');
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (!btt) return;
-          btt.hidden = window.scrollY < 420;
-        },
-        { passive: true }
-      );
-      btt?.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
     </script>
   </body>
 </html>

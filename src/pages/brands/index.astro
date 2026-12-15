@@ -4,258 +4,524 @@ import { getAllAirports } from '@utils/airports';
 import { SITE } from '@data/site';
 
 const airports = getAllAirports();
-const title = `机场品牌库与动态筛选列表（共收录 ${airports.length} 家）｜${SITE.brandName}`;
+
+// Dynamically derive facet options from the database so new brands auto-populate filters
+const lineOptions = Array.from(new Set(airports.flatMap((b) => b.lineTypes)));
+const protocolOptions = Array.from(new Set(airports.flatMap((b) => b.protocols)));
+const clientOptions = Array.from(new Set(airports.flatMap((b) => b.clients)));
+const billingOptions = Array.from(new Set(airports.flatMap((b) => b.billingTypes)));
+const ipOptions = Array.from(new Set(airports.map((b) => b.ipType)));
+
+const title = `机场品牌档案馆：多维度筛选与动态收录目录（共 ${airports.length} 家）｜${SITE.brandName}`;
 const description =
-  '梯子精选动态机场品牌库，支持按月付、年付、不限时流量包筛选，以及按起步月价与套餐数量排序，方便快速定位目标品牌。';
+  '梯子精选机场品牌档案馆：支持按线路类型、协议、客户端、套餐类型、价格区间与 IP 类型六维筛选，以及关键词检索与排序。';
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/brands/">
-  <section class="page-hero band-dark">
+  <!-- Archive Header Cover -->
+  <section class="archive-cover band-dark">
     <div class="container">
-      <span class="eyebrow taro-text">DYNAMIC BRAND DATABASE · 无限扩展架构</span>
-      <h1 class="font-display page-h1">机场品牌库</h1>
-      <p class="page-lead">
-        当前已收录 <strong>{airports.length}</strong> 家机场品牌档案。支持关键词检索、计费周期筛选与价格排序，点击任意品牌可进入完整套餐表与深度评测。
-      </p>
-
-      <div class="controls-bar">
-        <input
-          type="search"
-          id="brand-search"
-          class="brand-input"
-          placeholder="搜索品牌名称、优惠码或套餐关键词..."
-          aria-label="筛选品牌"
-        />
-        <select id="brand-billing" class="brand-select" aria-label="按计费类型筛选">
-          <option value="all">全部计费形态</option>
-          <option value="月付">支持月付</option>
-          <option value="年付">含限时年付小包</option>
-          <option value="一次性">含不限时流量包</option>
-        </select>
-        <select id="brand-sort" class="brand-select" aria-label="排序方式">
-          <option value="order">默认展示序位</option>
-          <option value="price-asc">月付起步价从低到高</option>
-          <option value="plans-desc">已核验套餐数从多到少</option>
-        </select>
+      <div class="ac-top">
+        <span class="eyebrow taro-text">DIGITAL BRAND ARCHIVE · 动态品牌档案馆</span>
+        <span class="font-serif-num ac-count">RECORDS: {String(airports.length).padStart(2, '0')}</span>
       </div>
+      <h1 class="font-display ac-h1">机场品牌数据库</h1>
+      <p class="ac-lead">
+        全站品牌目录直接由 <code>src/data/airports/*.json</code> 动态驱动，支持无限扩展。左侧提供六维条件筛选，右侧实时呈现可核验套餐、流量、线路、协议、客户端与核验状态。
+      </p>
     </div>
   </section>
 
-  <section class="band-obsidian grid-band">
-    <div class="container">
-      <div class="brands-grid" id="brands-grid">
-        {airports.map((b) => (
-          <article
-            class="brand-tile tilt-card"
-            data-name={`${b.brandName} ${b.tagline} ${b.promoCode || ''} ${b.priceRange}`.toLowerCase()}
-            data-billing={b.billingTypes.join(',')}
-            data-order={b.sortOrder}
-            data-price={b.minMonthlyPrice}
-            data-plans={b.plans.length}
-          >
-            <div class="tile-top">
-              <span class="font-serif-num tile-code">{b.brandCode}</span>
-              <div class="tile-pills">
-                {b.billingTypes.map((bt) => <span>{bt}</span>)}
+  <!-- Two-Pane Digital Archive: Left Faceted Filter Rail + Right Directory -->
+  <section class="band-obsidian archive-body">
+    <div class="container archive-layout">
+      <!-- Left Faceted Filter Rail -->
+      <aside class="facet-rail" aria-label="品牌多维度筛选器">
+        <div class="facet-head">
+          <strong class="font-display">筛选条件</strong>
+          <button type="button" class="reset-btn" id="reset-filters">重置全部</button>
+        </div>
+
+        <div class="facet-group">
+          <label for="arch-search">关键词搜索</label>
+          <input
+            type="search"
+            id="arch-search"
+            placeholder="品牌名 / 优惠码 / 套餐..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="facet-group">
+          <label for="arch-sort">排序方式</label>
+          <select id="arch-sort">
+            <option value="order">默认展示序位（1 → N）</option>
+            <option value="price-asc">月付起步价从低到高</option>
+            <option value="plans-desc">已核验套餐档数从多到少</option>
+          </select>
+        </div>
+
+        <div class="facet-group">
+          <label for="f-billing">套餐计费类型</label>
+          <select id="f-billing">
+            <option value="all">全部计费形态</option>
+            {billingOptions.map((opt) => <option value={opt}>{opt}</option>)}
+          </select>
+        </div>
+
+        <div class="facet-group">
+          <label for="f-price">起步价格区间</label>
+          <select id="f-price">
+            <option value="all">不限起步价</option>
+            <option value="15">15 元/月起步</option>
+            <option value="18">18 元/月及以内起步</option>
+            <option value="25">25 元/月及以内起步</option>
+          </select>
+        </div>
+
+        <div class="facet-group">
+          <label for="f-line">线路类型</label>
+          <select id="f-line">
+            <option value="all">全部线路类型</option>
+            {lineOptions.map((opt) => <option value={opt}>{opt}</option>)}
+          </select>
+        </div>
+
+        <div class="facet-group">
+          <label for="f-protocol">代理协议</label>
+          <select id="f-protocol">
+            <option value="all">全部协议</option>
+            {protocolOptions.map((opt) => <option value={opt}>{opt}</option>)}
+          </select>
+        </div>
+
+        <div class="facet-group">
+          <label for="f-client">客户端支持</label>
+          <select id="f-client">
+            <option value="all">全部客户端</option>
+            {clientOptions.map((opt) => <option value={opt}>{opt}</option>)}
+          </select>
+        </div>
+
+        <div class="facet-group">
+          <label for="f-ip">IP 类型</label>
+          <select id="f-ip">
+            <option value="all">全部 IP 类型</option>
+            {ipOptions.map((opt) => <option value={opt}>{opt}</option>)}
+          </select>
+        </div>
+
+        <div class="facet-note">
+          提示：未由独立实测确认的线路、协议与 IP 属性均如实标注为「待核验」，不虚构标签。
+        </div>
+      </aside>
+
+      <!-- Right Dynamic Brand Directory -->
+      <div class="directory-pane">
+        <div class="dir-status-bar">
+          <span>当前匹配：<strong id="match-count">{airports.length}</strong> / {airports.length} 家品牌</span>
+          <a href="/compare/" class="status-link">进入交互式套餐对比 →</a>
+        </div>
+
+        <div class="dir-records" id="dir-records">
+          {airports.map((b, idx) => (
+            <article
+              class="record-row"
+              data-search={`${b.brandName} ${b.tagline} ${b.promoCode || ''} ${b.priceRange} ${b.recommendedPlan}`.toLowerCase()}
+              data-order={b.sortOrder}
+              data-price={b.minMonthlyPrice}
+              data-plans={b.plans.length}
+              data-billing={b.billingTypes.join('|')}
+              data-line={b.lineTypes.join('|')}
+              data-protocol={b.protocols.join('|')}
+              data-client={b.clients.join('|')}
+              data-ip={b.ipType}
+            >
+              <div class="rec-header">
+                <div class="rec-id">
+                  <span class="font-serif-num rec-idx">{String(idx + 1).padStart(2, '0')}</span>
+                  <span class="rec-code">{b.brandCode}</span>
+                  <h2 class="font-display"><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h2>
+                </div>
+                <span class="rec-verify">{b.verificationStatus} · {b.lastVerifiedDate}</span>
               </div>
-            </div>
-            <h2 class="font-display"><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h2>
-            <p class="tile-tag">{b.tagline}</p>
-            <div class="tile-specs">
-              <div><span>价格区间</span><strong>{b.priceRange}</strong></div>
-              <div><span>流量范围</span><strong>{b.trafficSummary}</strong></div>
-              <div><span>优惠码</span><strong>{b.promoCode || '见官网'}</strong></div>
-              <div><span>已核验档位</span><strong>{b.plans.length} 档</strong></div>
-            </div>
-            <div class="tile-foot">
-              <a href={`/airports/${b.slug}/`} class="btn btn-taro btn-sm">查看档案 →</a>
-              <a href={`/articles/${b.reviewSlug}/`} class="btn btn-outline-taro btn-sm">深度评测</a>
-            </div>
-          </article>
-        ))}
+
+              <p class="rec-tagline">{b.tagline}</p>
+
+              <div class="rec-matrix">
+                <div><span>套餐与价格</span><strong>{b.priceRange}（{b.plans.length} 档）</strong></div>
+                <div><span>流量与周期</span><strong>{b.trafficSummary} · {b.trafficCycle}</strong></div>
+                <div><span>线路 / 协议</span><strong>{b.lineTypes.join('/')} · {b.protocols.join('/')}</strong></div>
+                <div><span>IP 类型</span><strong>{b.ipType}</strong></div>
+                <div><span>客户端适配</span><strong>{b.clients.join(' / ')}</strong></div>
+                <div><span>优惠码</span><strong><code>{b.promoCode || '见官网'}</code></strong></div>
+              </div>
+
+              <div class="rec-footer">
+                <span class="rec-plan">首推：{b.recommendedPlan}</span>
+                <div class="rec-btns">
+                  <a href={`/airports/${b.slug}/`} class="btn btn-taro btn-sm">品牌档案 →</a>
+                  <a href={`/articles/${b.reviewSlug}/`} class="btn btn-outline-taro btn-sm">深度评测</a>
+                  {b.ctaEnabled && (
+                    <a
+                      href={b.registrationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow sponsored"
+                      class="rec-ext"
+                    >
+                      官方注册 ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p id="dir-empty" class="dir-empty" hidden>当前筛选组合下暂无匹配品牌，请点击左侧「重置全部」恢复显示。</p>
       </div>
-      <p id="brands-empty" class="empty-msg" hidden>未匹配到符合条件的机场品牌，请放宽筛选条件。</p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .page-hero {
-    padding: clamp(3rem, 6vw, 4.8rem) 0 2.5rem;
+  .archive-cover {
+    padding: clamp(2.5rem, 5vw, 4.2rem) 0 2.5rem;
+    border-bottom: 2px solid var(--taro-purple);
+  }
+
+  .ac-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .taro-text {
     color: var(--taro-purple);
   }
 
-  .page-h1 {
-    margin: 0.65rem 0 0.9rem;
+  .ac-count {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--taro-light);
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--taro-purple);
+  }
+
+  .ac-h1 {
+    margin: 0.75rem 0 0.85rem;
     font-size: clamp(2.2rem, 5vw, 3.8rem);
   }
 
-  .page-lead {
-    margin: 0 0 1.8rem;
+  .ac-lead {
+    margin: 0;
     color: var(--muted-lilac);
-    max-width: 62ch;
+    max-width: 68ch;
   }
 
-  .controls-bar {
+  .ac-lead code {
+    color: var(--taro-light);
+    background: var(--obsidian);
+    padding: 0.1rem 0.4rem;
+  }
+
+  .archive-body {
+    padding: clamp(2rem, 4vw, 3.5rem) 0 5rem;
+  }
+
+  .archive-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.75rem;
+    gap: 2rem;
+    align-items: start;
   }
 
-  @media (min-width: 820px) {
-    .controls-bar {
-      grid-template-columns: 1.6fr 1fr 1fr;
+  @media (min-width: 960px) {
+    .archive-layout {
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 2.25rem;
     }
   }
 
-  .brand-input,
-  .brand-select {
-    padding: 0.8rem 1rem;
-    border-radius: var(--radius-md);
-    background: var(--obsidian);
-    border: 1px solid var(--border-dark-strong);
-    color: var(--mist-white);
-    font-size: 0.94rem;
-  }
-
-  .grid-band {
-    padding: clamp(2.5rem, 5vw, 4.5rem) 0;
-  }
-
-  .brands-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-    gap: 1.35rem;
-  }
-
-  .brand-tile {
-    padding: 1.65rem;
-    border-radius: var(--radius-lg);
+  /* Left Facet Rail */
+  .facet-rail {
     background: var(--ink-black);
-    border: 1px solid var(--border-dark);
+    border: 1px solid var(--border-dark-strong);
+    padding: 1.35rem;
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 1rem;
   }
 
-  .brand-tile:hover {
-    border-color: var(--taro-purple);
+  @media (min-width: 960px) {
+    .facet-rail {
+      position: sticky;
+      top: 1.5rem;
+    }
   }
 
-  .tile-top {
+  .facet-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-dark);
   }
 
-  .tile-code {
-    color: var(--taro-purple);
-    font-style: italic;
-    font-weight: 700;
-  }
-
-  .tile-pills {
-    display: flex;
-    gap: 0.35rem;
-  }
-
-  .tile-pills span {
-    font-size: 0.72rem;
-    padding: 0.16rem 0.52rem;
-    border-radius: var(--radius-pill);
-    background: rgba(185, 154, 231, 0.18);
+  .facet-head strong {
+    font-size: 1.05rem;
     color: var(--taro-light);
   }
 
-  .brand-tile h2 {
-    margin: 0;
-    font-size: 1.6rem;
+  .reset-btn {
+    font-size: 0.78rem;
+    color: var(--taro-purple);
+    text-decoration: underline;
   }
 
-  .tile-tag {
-    margin: 0;
-    font-size: 0.9rem;
+  .facet-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .facet-group label {
+    font-size: 0.78rem;
+    font-weight: 700;
     color: var(--muted-lilac);
   }
 
-  .tile-specs {
+  .facet-group input,
+  .facet-group select {
+    padding: 0.58rem 0.7rem;
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--mist-white);
+    font-size: 0.86rem;
+  }
+
+  .facet-note {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-dark);
+    font-size: 0.76rem;
+    color: var(--muted-lilac);
+    line-height: 1.55;
+  }
+
+  /* Right Directory */
+  .dir-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 2px solid var(--taro-purple);
+    font-size: 0.9rem;
+  }
+
+  .status-link {
+    color: var(--taro-light);
+    font-weight: 700;
+  }
+
+  .dir-records {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+
+  .record-row {
+    background: var(--ink-black);
+    border: 1px solid var(--border-dark);
+    border-left: 4px solid var(--taro-purple);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .rec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .rec-id {
+    display: flex;
+    align-items: baseline;
     gap: 0.65rem;
-    padding: 0.9rem 0;
+  }
+
+  .rec-idx {
+    font-size: 1.6rem;
+    font-style: italic;
+    color: var(--taro-purple);
+  }
+
+  .rec-code {
+    font-size: 0.76rem;
+    color: var(--muted-lilac);
+    padding: 0.12rem 0.45rem;
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark);
+  }
+
+  .rec-id h2 {
+    margin: 0;
+    font-size: 1.55rem;
+  }
+
+  .rec-verify {
+    font-size: 0.78rem;
+    padding: 0.22rem 0.65rem;
+    background: rgba(185, 154, 231, 0.16);
+    color: var(--taro-light);
+  }
+
+  .rec-tagline {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted-lilac);
+  }
+
+  .rec-matrix {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    padding: 1rem 0;
     border-top: 1px solid var(--border-dark);
     border-bottom: 1px solid var(--border-dark);
   }
 
-  .tile-specs span {
+  .rec-matrix span {
     display: block;
-    font-size: 0.74rem;
-    color: var(--muted-lilac);
+    font-size: 0.72rem;
+    color: var(--taro-purple);
+    margin-bottom: 0.15rem;
   }
 
-  .tile-specs strong {
-    font-size: 0.88rem;
+  .rec-matrix strong {
+    font-size: 0.86rem;
+    color: var(--mist-white);
+  }
+
+  .rec-matrix code {
     color: var(--taro-light);
+    background: var(--obsidian);
+    padding: 0.1rem 0.4rem;
   }
 
-  .tile-foot {
-    margin-top: auto;
+  .rec-footer {
     display: flex;
-    gap: 0.6rem;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .rec-plan {
+    font-size: 0.86rem;
+    color: var(--taro-light);
+    font-weight: 700;
+  }
+
+  .rec-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
   }
 
   .btn-sm {
-    padding: 0.55rem 1rem;
-    font-size: 0.85rem;
+    padding: 0.48rem 0.9rem;
+    font-size: 0.82rem;
   }
 
-  .empty-msg {
+  .rec-ext {
+    font-size: 0.82rem;
+    color: var(--taro-light);
+    text-decoration: underline;
+    margin-left: 0.35rem;
+  }
+
+  .dir-empty {
+    padding: 2.5rem;
     text-align: center;
-    padding: 2rem;
+    background: var(--ink-black);
+    border: 1px dashed var(--taro-purple);
     color: var(--muted-lilac);
   }
 </style>
 
 <script>
-  const grid = document.getElementById('brands-grid');
-  const searchEl = document.getElementById('brand-search') as HTMLInputElement | null;
-  const billingEl = document.getElementById('brand-billing') as HTMLSelectElement | null;
-  const sortEl = document.getElementById('brand-sort') as HTMLSelectElement | null;
-  const emptyEl = document.getElementById('brands-empty');
+  const container = document.getElementById('dir-records');
+  const countEl = document.getElementById('match-count');
+  const emptyEl = document.getElementById('dir-empty');
 
-  function applyFilterAndSort() {
-    if (!grid) return;
-    const q = (searchEl?.value || '').trim().toLowerCase();
-    const billing = billingEl?.value || 'all';
+  const qEl = document.getElementById('arch-search') as HTMLInputElement | null;
+  const sortEl = document.getElementById('arch-sort') as HTMLSelectElement | null;
+  const billingEl = document.getElementById('f-billing') as HTMLSelectElement | null;
+  const priceEl = document.getElementById('f-price') as HTMLSelectElement | null;
+  const lineEl = document.getElementById('f-line') as HTMLSelectElement | null;
+  const protoEl = document.getElementById('f-protocol') as HTMLSelectElement | null;
+  const clientEl = document.getElementById('f-client') as HTMLSelectElement | null;
+  const ipEl = document.getElementById('f-ip') as HTMLSelectElement | null;
+  const resetBtn = document.getElementById('reset-filters');
+
+  function updateArchive() {
+    if (!container) return;
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('.record-row'));
+    const q = (qEl?.value || '').trim().toLowerCase();
     const sort = sortEl?.value || 'order';
+    const billing = billingEl?.value || 'all';
+    const priceMax = priceEl?.value || 'all';
+    const line = lineEl?.value || 'all';
+    const proto = protoEl?.value || 'all';
+    const client = clientEl?.value || 'all';
+    const ip = ipEl?.value || 'all';
 
-    const items = Array.from(grid.querySelectorAll<HTMLElement>('.brand-tile'));
-
-    items.sort((a, b) => {
+    rows.sort((a, b) => {
       if (sort === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
       if (sort === 'plans-desc') return Number(b.dataset.plans) - Number(a.dataset.plans);
       return Number(a.dataset.order) - Number(b.dataset.order);
     });
 
     let visible = 0;
-    items.forEach((el) => {
-      const nameMatch = !q || (el.dataset.name || '').includes(q);
-      const billingTypes = (el.dataset.billing || '').split(',');
-      const billingMatch = billing === 'all' || billingTypes.includes(billing);
-      const show = nameMatch && billingMatch;
-      el.style.display = show ? '' : 'none';
+    rows.forEach((row) => {
+      const okQ = !q || (row.dataset.search || '').includes(q);
+      const okBilling = billing === 'all' || (row.dataset.billing || '').split('|').includes(billing);
+      const okPrice = priceMax === 'all' || Number(row.dataset.price) <= Number(priceMax);
+      const okLine = line === 'all' || (row.dataset.line || '').split('|').includes(line);
+      const okProto = proto === 'all' || (row.dataset.protocol || '').split('|').includes(proto);
+      const okClient = client === 'all' || (row.dataset.client || '').split('|').includes(client);
+      const okIp = ip === 'all' || row.dataset.ip === ip;
+
+      const show = okQ && okBilling && okPrice && okLine && okProto && okClient && okIp;
+      row.style.display = show ? '' : 'none';
       if (show) visible++;
-      grid.appendChild(el);
+      container.appendChild(row);
     });
 
+    if (countEl) countEl.textContent = String(visible);
     if (emptyEl) emptyEl.hidden = visible > 0;
   }
 
-  searchEl?.addEventListener('input', applyFilterAndSort);
-  billingEl?.addEventListener('change', applyFilterAndSort);
-  sortEl?.addEventListener('change', applyFilterAndSort);
+  [qEl, sortEl, billingEl, priceEl, lineEl, protoEl, clientEl, ipEl].forEach((el) => {
+    el?.addEventListener('input', updateArchive);
+    el?.addEventListener('change', updateArchive);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    if (qEl) qEl.value = '';
+    if (sortEl) sortEl.value = 'order';
+    [billingEl, priceEl, lineEl, protoEl, clientEl, ipEl].forEach((s) => {
+      if (s) s.value = 'all';
+    });
+    updateArchive();
+  });
 </script>
