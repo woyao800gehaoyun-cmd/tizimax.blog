@@ -1,0 +1,115 @@
+{
+  "slug": "jilianyun",
+  "brandName": "极连云",
+  "brandCode": "TM-002",
+  "tagline": "月付、限时年付与不限时流量包三形态齐备的完整计费矩阵",
+  "summary": "梯子精选本期重点展示品牌（序号 TM-002）。极连云在当前收录品牌中计费形态最为完整：提供 96 元/年（每月 60G）限时年付套餐、18 元–122 元/月（100G–1T）四档月付以及 399 元 600G 用完为止的不限时包，配合优惠码 JLY888，可覆盖轻度年付、大流量月付和长期不限时冗余三类人群。",
+  "officialWebsite": "以官方注册入口为准",
+  "registrationUrl": "https://haozevpn02.jlyvipaff.com/#/?code=6aTAi9bW",
+  "promoCode": "JLY888",
+  "recommendedPlan": "限时年付套餐（96元/年 · 每月60G）",
+  "displayNote": "展示序位 TM-002（不代表客观测速排名）。兼具 96 元/年每月 60G 年付、高性价比 500G/1T 月付，以及当前收录中唯一明确的 399 元 600G 不限时流量包。",
+  "plans": [
+    {
+      "name": "限时年付套餐（首推）",
+      "price": "96元/年（折前）",
+      "priceNum": 96,
+      "billingCycle": "年付",
+      "traffic": "每月 60G",
+      "trafficGb": 60,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "月均约 8 元享 60G，比常见 50G 小包多 10G 缓冲，支持优惠码 JLY888"
+    },
+    {
+      "name": "基础套餐",
+      "price": "18元/月（折前）",
+      "priceNum": 18,
+      "billingCycle": "月付",
+      "traffic": "100G",
+      "trafficGb": 100,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "标准百 G 月付起步档，适合短期实测"
+    },
+    {
+      "name": "进阶套餐",
+      "price": "32元/月（折前）",
+      "priceNum": 32,
+      "billingCycle": "月付",
+      "traffic": "200G",
+      "trafficGb": 200,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "覆盖日常开发、文档同步与中度流媒体"
+    },
+    {
+      "name": "旗舰套餐",
+      "price": "60元/月（折前）",
+      "priceNum": 60,
+      "billingCycle": "月付",
+      "traffic": "500G",
+      "trafficGb": 500,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "折前单 GB 约 0.12 元，适合重度月耗流场景"
+    },
+    {
+      "name": "尊享套餐",
+      "price": "122元/月（折前）",
+      "priceNum": 122,
+      "billingCycle": "月付",
+      "traffic": "1T",
+      "trafficGb": 1024,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "1T 大流量月付方案，在同容量区间定价克制"
+    },
+    {
+      "name": "不限时套餐",
+      "price": "399元/次（折前）",
+      "priceNum": 399,
+      "billingCycle": "一次性流量包",
+      "traffic": "600G",
+      "trafficGb": 600,
+      "trafficCycle": "用完为止",
+      "deviceLimit": "待核验",
+      "notes": "不按月清零，适合低频使用或充当长期第二冗余线路"
+    }
+  ],
+  "priceRange": "18元–122元/月（年付 96元/年 · 不限时 399元/600G）",
+  "minMonthlyPrice": 18,
+  "billingTypes": ["月付", "年付", "一次性"],
+  "trafficSummary": "60G–1T/月（或不限时 600G）",
+  "trafficCycle": "按月重置 / 用完为止",
+  "lineTypes": ["待核验"],
+  "protocols": ["待核验"],
+  "clients": ["Clash Verge", "Clash Meta", "V2RayN", "Shadowrocket", "v2rayNG"],
+  "ipType": "待核验",
+  "features": [
+    "同时覆盖月付、限时年付与不限时一次性流量包三种计费模型",
+    "500G（60元）与 1T（122元）大流量月付档折前单 GB 成本突出",
+    "专属优惠码 JLY888 适用于多档套餐结算"
+  ],
+  "suitableFor": [
+    "每月流量消耗 500G 至 1T、重视大流量单价控制的重度用户",
+    "不希望受月度重置周期限制、计划囤一个不限时包作容灾的读者"
+  ],
+  "pros": [
+    "计费形态齐全，不同使用频率都能匹配对应套餐",
+    "限时年付 96 元每月 60G 贴合轻中度实际耗流",
+    "高阶大流量档位折前定价相对友好"
+  ],
+  "limitations": [
+    "18 元基础月付为 100G，略低于光年梯同价位 120G",
+    "不限时包 399 元一次性支出较高，建议先月付验证后再决定；底层线路与协议明细待核验"
+  ],
+  "officialSource": "本项目核验的一手套餐及官方注册入口资料（核验日期：2026-12-14）",
+  "verificationStatus": "部分核验",
+  "lastVerifiedDate": "2026-12-14",
+  "updatedAt": "2026-12-15",
+  "featured": true,
+  "ctaEnabled": true,
+  "sortOrder": 2,
+  "reviewSlug": "jilianyun-review"
+}

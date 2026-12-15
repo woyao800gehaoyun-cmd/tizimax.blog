@@ -1,0 +1,104 @@
+{
+  "slug": "kuaili",
+  "brandName": "快狸",
+  "brandCode": "TM-004",
+  "tagline": "15元轻门槛月付起步与 35元250G 灵狸甜点档的纯月付梯队",
+  "summary": "梯子精选收录品牌（序号 TM-004）。快狸采用纯月付五档精细分层：15 元 50G、22 元 100G、35 元 250G（灵狸）、95 元 500G 与 180 元 1T，优惠码 kl888。虽然未提供低价年付或不限时包，但 15 元低门槛试水与 35 元 250G 灵狸中档极具辨识度。",
+  "officialWebsite": "以官方注册入口为准",
+  "registrationUrl": "https://aolaiyun01.kuailiaff.com/#/?code=AFR8PsiY",
+  "promoCode": "kl888",
+  "recommendedPlan": "灵狸套餐（35元/月 · 250G）或基础套餐（15元/月 · 50G）",
+  "displayNote": "展示序位 TM-004（不代表客观测速排名）。纯月付五档梯度顺滑，其中 35 元 250G 灵狸档精准覆盖中度月耗流人群。",
+  "plans": [
+    {
+      "name": "基础套餐",
+      "price": "15元/月（折前）",
+      "priceNum": 15,
+      "billingCycle": "月付",
+      "traffic": "50G",
+      "trafficGb": 50,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "15 元低门槛月付试错，适合轻度网页查阅与初步验证"
+    },
+    {
+      "name": "小狸",
+      "price": "22元/月（折前）",
+      "priceNum": 22,
+      "billingCycle": "月付",
+      "traffic": "100G",
+      "trafficGb": 100,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "常规百 G 档，覆盖单人日常办公与社交通讯"
+    },
+    {
+      "name": "灵狸（甜点档）",
+      "price": "35元/月（折前）",
+      "priceNum": 35,
+      "billingCycle": "月付",
+      "traffic": "250G",
+      "trafficGb": 250,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "全系折前单价最突出的中档方案，约 0.14 元/GB"
+    },
+    {
+      "name": "夜狸",
+      "price": "95元/月（折前）",
+      "priceNum": 95,
+      "billingCycle": "月付",
+      "traffic": "500G",
+      "trafficGb": 500,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "高频大流量月付方案"
+    },
+    {
+      "name": "天狸",
+      "price": "180元/月（折前）",
+      "priceNum": 180,
+      "billingCycle": "月付",
+      "traffic": "1T",
+      "trafficGb": 1024,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "单月 1T 顶配月付档"
+    }
+  ],
+  "priceRange": "15元–180元/月",
+  "minMonthlyPrice": 15,
+  "billingTypes": ["月付"],
+  "trafficSummary": "50G–1T/月",
+  "trafficCycle": "按月重置",
+  "lineTypes": ["待核验"],
+  "protocols": ["待核验"],
+  "clients": ["Clash Verge", "Clash Meta", "V2RayN", "Shadowrocket", "v2rayNG"],
+  "ipType": "待核验",
+  "features": [
+    "15 元/月 50G 起步，降低首次月付试水的资金心理门槛",
+    "灵狸档 35 元/月 250G 精准契合多数影音与开发用户的月度消耗",
+    "专属优惠码 kl888 覆盖全系月付档位"
+  ],
+  "suitableFor": [
+    "坚持按月灵活续费、不愿提前锁定年费的谨慎型用户",
+    "月均流量落在 150G–250G 区间、注重中档流量密度的主力用户"
+  ],
+  "pros": [
+    "五档月付跨度自然（50G / 100G / 250G / 500G / 1T）",
+    "35 元 250G 档在同价位横向对比中单价优势明显",
+    "15 元入门档对新手实测非常友好"
+  ],
+  "limitations": [
+    "暂无百元以内年付小包或不限时一次性流量包",
+    "500G（95元）与 1T（180元）折前单价高于极连云同类档位；具体线路与协议明细待核验"
+  ],
+  "officialSource": "本项目核验的一手套餐及官方注册入口资料（核验日期：2026-12-14）",
+  "verificationStatus": "部分核验",
+  "lastVerifiedDate": "2026-12-14",
+  "updatedAt": "2026-12-15",
+  "featured": true,
+  "ctaEnabled": true,
+  "sortOrder": 4,
+  "reviewSlug": "kuaili-review"
+}

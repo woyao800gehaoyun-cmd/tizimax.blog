@@ -1,0 +1,64 @@
+/* ==========================================================================
+   梯子精选 (tizimax.blog) — 墨黑 × 香芋紫 潮流杂志视觉系统 Design Tokens
+   Color Budget:
+     - 墨黑 & 黑曜石 (#17151D / #24202B): ~50%
+     - 香芋紫 & 浅香芋紫 (#B99AE7 / #D8C5F2): ~35%
+     - 雾白 & 辅助色 (#F4F0F8 / #AAA2B4 / #332D3B): ~15%
+   ========================================================================== */
+
+:root {
+  /* Core Palette — Strict Adherence */
+  --ink-black: #17151D;
+  --obsidian: #24202B;
+  --obsidian-elevated: #2D2836;
+  --taro-purple: #B99AE7;
+  --taro-light: #D8C5F2;
+  --deep-purple: #72558F;
+  --mist-white: #F4F0F8;
+  --muted-lilac: #AAA2B4;
+  --body-ink: #332D3B;
+
+  /* Derived Semantic Tokens */
+  --bg-dark: var(--ink-black);
+  --bg-surface-dark: var(--obsidian);
+  --bg-taro: var(--taro-purple);
+  --bg-taro-soft: var(--taro-light);
+  --bg-mist: var(--mist-white);
+
+  --text-on-dark: #F4F0F8;
+  --text-on-dark-muted: #AAA2B4;
+  --text-on-taro: #17151D;
+  --text-on-taro-muted: #332D3B;
+  --text-on-mist: #17151D;
+  --text-body: #332D3B;
+
+  --border-dark: rgba(185, 154, 231, 0.22);
+  --border-dark-strong: rgba(216, 197, 242, 0.42);
+  --border-taro: rgba(23, 21, 29, 0.18);
+  --border-mist: rgba(114, 85, 143, 0.18);
+
+  --glow-taro: rgba(185, 154, 231, 0.45);
+  --glow-deep: rgba(114, 85, 143, 0.55);
+
+  /* Typography */
+  --font-display: 'Smiley Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, 'Songti SC', serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas, monospace;
+
+  /* Editorial Layout Rhythm */
+  --container-max: 1380px;
+  --container-narrow: 920px;
+  --header-height: 76px;
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-base: 380ms;
+  --duration-slow: 720ms;
+}

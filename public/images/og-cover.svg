@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#17151D"/>
+  <defs>
+    <radialGradient id="g1" cx="78%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#D8C5F2" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#B99AE7" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#17151D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="560" y1="80" x2="1150" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8C5F2"/>
+      <stop offset="50%" stop-color="#B99AE7"/>
+      <stop offset="100%" stop-color="#72558F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <path d="M620 560C720 390 660 220 840 130C980 60 1120 120 1160 250C1200 380 1030 510 860 560C740 595 660 590 620 560Z" fill="url(#ribbon)" opacity="0.88"/>
+  <circle cx="910" cy="280" r="118" fill="#17151D" opacity="0.55"/>
+  <circle cx="910" cy="280" r="92" stroke="#D8C5F2" stroke-width="2" opacity="0.7"/>
+  <text x="84" y="130" fill="#B99AE7" font-family="Georgia, serif" font-size="28" letter-spacing="6">TIZIMAX.BLOG · 2026–2027</text>
+  <text x="84" y="270" fill="#F4F0F8" font-family="sans-serif" font-weight="800" font-size="74">2026–2027机场推荐</text>
+  <text x="84" y="360" fill="#D8C5F2" font-family="sans-serif" font-weight="600" font-size="38">梯子精选 · 看懂线路，选对机场。</text>
+  <text x="84" y="455" fill="#AAA2B4" font-family="sans-serif" font-size="24">机场品牌评测 · 套餐对比 · 中转与BGP线路 · 协议百科 · 全平台客户端</text>
+</svg>

@@ -1,0 +1,893 @@
+---
+import { getAllAirports, getAirportStats } from '@utils/airports';
+
+const airports = getAllAirports();
+const stats = getAirportStats();
+---
+
+<section
+  class="editorial-hero glow-stage"
+  id="editorial-carousel"
+  aria-roledescription="carousel"
+  aria-label="梯子精选年度专题封面轮播"
+>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <div class="slides-viewport" id="carousel-viewport">
+    <!-- SLIDE 1: 2026–2027机场推荐 (Full-Bleed Ink-Black + 3D Taro Fluid Sculpture + Oversized Serif Year) -->
+    <article class="slide slide-cover is-active" data-slide="0" aria-hidden="false">
+      <div class="slide1-backdrop" aria-hidden="true">
+        <span class="giant-year font-serif-num">26–27</span>
+        <svg class="fluid-sculpture" viewBox="0 0 900 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="s1Glow" cx="55%" cy="48%" r="52%">
+              <stop offset="0%" stop-color="#D8C5F2" stop-opacity="0.95" />
+              <stop offset="45%" stop-color="#B99AE7" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#17151D" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="s1Ribbon" x1="120" y1="80" x2="790" y2="660" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F4F0F8" stop-opacity="0.92" />
+              <stop offset="28%" stop-color="#D8C5F2" />
+              <stop offset="68%" stop-color="#B99AE7" />
+              <stop offset="100%" stop-color="#72558F" />
+            </linearGradient>
+            <linearGradient id="s1Ribbon2" x1="740" y1="120" x2="210" y2="640" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#B99AE7" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#24202B" stop-opacity="0.9" />
+            </linearGradient>
+          </defs>
+          <circle cx="510" cy="360" r="340" fill="url(#s1Glow)" />
+          <path
+            d="M170 610C260 410 215 190 435 110C625 40 810 135 835 305C860 475 660 640 445 675C300 698 125 710 170 610Z"
+            fill="url(#s1Ribbon)"
+          />
+          <path
+            d="M275 510C350 380 390 250 560 225C700 205 780 315 735 435C690 555 520 620 375 585C290 565 235 580 275 510Z"
+            fill="url(#s1Ribbon2)"
+          />
+          <ellipse cx="520" cy="355" rx="145" ry="145" fill="#17151D" fill-opacity="0.52" stroke="#D8C5F2" stroke-width="2" />
+          <ellipse cx="520" cy="355" rx="102" ry="102" stroke="#F4F0F8" stroke-opacity="0.45" stroke-dasharray="6 10" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <div class="container slide1-content">
+        <div class="editorial-meta">
+          <span class="eyebrow taro-text">TIZIMAX.BLOG · ISSUE 2026–2027</span>
+          <span class="meta-divider"></span>
+          <span class="meta-tag">梯子精选 · 独立路线评测志</span>
+        </div>
+
+        <h1 class="hero-h1 font-display">
+          <span class="h1-line line-1">2026–2027</span>
+          <span class="h1-line line-2">机场推荐</span>
+        </h1>
+
+        <div class="hero-stagger-row">
+          <div class="hero-copy">
+            <p class="hero-slogan">看懂线路，选对机场。</p>
+            <p class="hero-desc">
+              机场品牌精选、套餐对比、线路技术解析与全平台客户端指南。拒绝盲目跟风，用透明核验的套餐资料与底层线路知识做出判断。
+            </p>
+            <div class="hero-ctas">
+              <a href="/airports/" class="btn btn-taro">查看机场推荐 →</a>
+              <a href="/brands/" class="btn btn-outline-taro">浏览机场品牌</a>
+            </div>
+          </div>
+
+          <div class="hero-editorial-note">
+            <span class="note-index font-serif-num">01</span>
+            <p>已收录 <strong>{stats.brandCount}</strong> 个核验品牌 · <strong>{stats.totalPlans}</strong> 档套餐 · 月付 <strong>{stats.minPrice}元</strong> 起步 · 动态扩展数据库</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SLIDE 2: 机场品牌精选 (Diagonal Taro-Purple × Obsidian Split Spread) -->
+    <article class="slide slide-brands" data-slide="1" aria-hidden="true">
+      <div class="slide2-split" aria-hidden="true">
+        <div class="split-taro-wedge"></div>
+        <div class="taro-orb"></div>
+      </div>
+      <div class="container slide2-content">
+        <span class="eyebrow ink-on-taro">BRAND CURATION · 动态品牌库</span>
+        <h2 class="slide-title font-display">机场品牌精选</h2>
+        <p class="slide-lead">
+          每一家机场品牌都拥有独立档案、透明套餐单价表与“待核验”字段标注。不把商业序位伪装成跑分排名，也不虚构节点与测速数据。
+        </p>
+
+        <div class="brand-ticker-strip">
+          {airports.map((b, idx) => (
+            <a href={`/airports/${b.slug}/`} class="ticker-chip">
+              <span class="font-serif-num chip-num">0{idx + 1}</span>
+              <span class="chip-name">{b.brandName}</span>
+              <span class="chip-price">{b.priceRange.split('（')[0]}</span>
+            </a>
+          ))}
+        </div>
+
+        <div class="hero-ctas">
+          <a href="/brands/" class="btn btn-ink">进入机场品牌库 →</a>
+          <a href="/compare/" class="btn btn-outline-ink">交互式套餐对比</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- SLIDE 3: 线路与协议图鉴 (Full-Bleed Deep Purple Strata + Orbital Rings) -->
+    <article class="slide slide-lines" data-slide="2" aria-hidden="true">
+      <div class="slide3-strata" aria-hidden="true">
+        <div class="orbital-ring ring-a"></div>
+        <div class="orbital-ring ring-b"></div>
+        <div class="strata-bar bar-1"></div>
+        <div class="strata-bar bar-2"></div>
+      </div>
+      <div class="container slide3-content">
+        <span class="eyebrow taro-text">INFRASTRUCTURE &amp; PROTOCOLS</span>
+        <h2 class="slide-title font-display">线路与协议图鉴</h2>
+        <p class="slide-lead">
+          从公网中转、三网 BGP、直连线路到 IPLC / IEPL 专线，再到 SS、V2Ray、VLESS、Trojan 与 sing-box，一次读懂决定晚高峰体验的底层结构。
+        </p>
+
+        <div class="protocol-pillars">
+          <a href="/articles/transit-airport-guide/" class="pillar-pill">中转线路</a>
+          <a href="/articles/bgp-airport-guide/" class="pillar-pill">BGP 路由</a>
+          <a href="/articles/iplc-vs-iepl-guide/" class="pillar-pill">IPLC / IEPL</a>
+          <a href="/articles/native-vs-residential-ip/" class="pillar-pill">原生 / 住宅 IP</a>
+          <a href="/articles/vless-protocol-guide/" class="pillar-pill">VLESS Reality</a>
+          <a href="/articles/sing-box-complete-guide/" class="pillar-pill">sing-box 核心</a>
+        </div>
+
+        <div class="hero-ctas">
+          <a href="/lines/" class="btn btn-taro">浏览线路图鉴 →</a>
+          <a href="/protocols/" class="btn btn-outline-taro">查阅协议百科</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- SLIDE 4: 客户端使用指南 (Editorial 5-Platform Poster Layout) -->
+    <article class="slide slide-clients" data-slide="3" aria-hidden="true">
+      <div class="slide4-poster-bg" aria-hidden="true">
+        <span class="poster-watermark font-serif-num">5 OS</span>
+      </div>
+      <div class="container slide4-content">
+        <span class="eyebrow taro-text">CLIENT ECOSYSTEM · 全平台上手</span>
+        <h2 class="slide-title font-display">客户端使用指南</h2>
+        <p class="slide-lead">
+          覆盖 Windows、macOS、Android、iOS 与 Linux 五大平台，提供 Clash Verge、V2RayN、Shadowrocket、Quantumult X、Stash、v2rayNG 与 sing-box 完整配置路径。
+        </p>
+
+        <div class="os-poster-row">
+          <a href="/articles/windows-airport-clients-guide/" class="os-poster-item">
+            <span class="os-code font-serif-num">WIN</span>
+            <strong>Windows</strong>
+            <span>Clash Verge · V2RayN</span>
+          </a>
+          <a href="/articles/mac-airport-clients-guide/" class="os-poster-item">
+            <span class="os-code font-serif-num">MAC</span>
+            <strong>macOS</strong>
+            <span>Clash Verge · Stash</span>
+          </a>
+          <a href="/articles/android-airport-clients-guide/" class="os-poster-item">
+            <span class="os-code font-serif-num">AND</span>
+            <strong>Android</strong>
+            <span>v2rayNG · Clash Meta</span>
+          </a>
+          <a href="/articles/ios-airport-clients-guide/" class="os-poster-item">
+            <span class="os-code font-serif-num">iOS</span>
+            <strong>iOS / iPhone</strong>
+            <span>小火箭 · 圈X · Stash</span>
+          </a>
+          <a href="/articles/linux-airport-clients-guide/" class="os-poster-item">
+            <span class="os-code font-serif-num">LNX</span>
+            <strong>Linux</strong>
+            <span>sing-box · Mihomo</span>
+          </a>
+        </div>
+
+        <div class="hero-ctas">
+          <a href="/clients/" class="btn btn-taro">进入客户端中心 →</a>
+          <a href="/guides/" class="btn btn-outline-taro">全部使用教程</a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Minimal Editorial Carousel HUD (Slim Progress + Counter + Arrows — NO 4 Square Tabs) -->
+  <div class="carousel-hud container">
+    <div class="hud-left">
+      <span class="hud-counter font-serif-num" id="carousel-counter">01 / 04</span>
+      <div class="hud-pills" role="tablist" aria-label="切换轮播主题">
+        <button type="button" class="hud-pill is-active" data-goto="0" role="tab" aria-selected="true" aria-label="第1屏：2026–2027机场推荐"></button>
+        <button type="button" class="hud-pill" data-goto="1" role="tab" aria-selected="false" aria-label="第2屏：机场品牌精选"></button>
+        <button type="button" class="hud-pill" data-goto="2" role="tab" aria-selected="false" aria-label="第3屏：线路与协议图鉴"></button>
+        <button type="button" class="hud-pill" data-goto="3" role="tab" aria-selected="false" aria-label="第4屏：客户端使用指南"></button>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button type="button" class="hud-arrow" id="carousel-prev" aria-label="上一屏">←</button>
+      <button type="button" class="hud-arrow" id="carousel-next" aria-label="下一屏">→</button>
+    </div>
+  </div>
+
+  <div class="carousel-progress-track" aria-hidden="true">
+    <div class="carousel-progress-fill" id="carousel-progress"></div>
+  </div>
+</section>
+
+<style>
+  .editorial-hero {
+    position: relative;
+    min-height: clamp(620px, calc(100svh - var(--header-height)), 880px);
+    background-color: var(--ink-black);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cursor-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(
+      520px circle at var(--mx, 65%) var(--my, 35%),
+      rgba(185, 154, 231, 0.16),
+      transparent 60%
+    );
+  }
+
+  .slides-viewport {
+    position: relative;
+    flex: 1;
+    display: grid;
+  }
+
+  .slide {
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: clamp(2.5rem, 6vh, 4.5rem) 0 clamp(5rem, 9vh, 6.5rem);
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.025);
+    transition: opacity 640ms var(--ease-editorial),
+      transform 720ms var(--ease-editorial),
+      visibility 640ms;
+    z-index: 1;
+  }
+
+  .slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    z-index: 3;
+  }
+
+  /* SLIDE 1 */
+  .slide-cover {
+    background: radial-gradient(circle at 80% 35%, rgba(114, 85, 143, 0.36), transparent 55%),
+      var(--ink-black);
+  }
+
+  .slide1-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .giant-year {
+    position: absolute;
+    top: -4%;
+    right: -2%;
+    font-size: clamp(9rem, 24vw, 24rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(216, 197, 242, 0.22);
+    user-select: none;
+  }
+
+  .fluid-sculpture {
+    position: absolute;
+    right: -6%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(68vw, 760px);
+    height: auto;
+    opacity: 0.9;
+    filter: drop-shadow(0 30px 70px rgba(185, 154, 231, 0.28));
+    animation: floatSlow 9s ease-in-out infinite;
+  }
+
+  @keyframes floatSlow {
+    0%, 100% {
+      transform: translateY(-50%) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-53%) rotate(2.5deg);
+    }
+  }
+
+  .slide1-content {
+    position: relative;
+    z-index: 4;
+  }
+
+  .editorial-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .taro-text {
+    color: var(--taro-light);
+  }
+
+  .meta-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--border-dark-strong);
+  }
+
+  .meta-tag {
+    font-size: 0.82rem;
+    color: var(--muted-lilac);
+    letter-spacing: 0.08em;
+  }
+
+  .hero-h1 {
+    margin: 0;
+    font-size: clamp(3rem, 8.8vw, 7.2rem);
+    line-height: 1.02;
+    font-weight: 900;
+    color: var(--mist-white);
+  }
+
+  .h1-line {
+    display: block;
+    animation: lineReveal 800ms var(--ease-editorial) both;
+  }
+
+  .line-1 {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--taro-purple);
+    font-size: clamp(2.4rem, 6.8vw, 5.4rem);
+    animation-delay: 80ms;
+  }
+
+  .line-2 {
+    margin-left: clamp(0rem, 4vw, 3.5rem);
+    animation-delay: 200ms;
+    text-shadow: 0 18px 45px rgba(23, 21, 29, 0.72);
+  }
+
+  @keyframes lineReveal {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-stagger-row {
+    margin-top: clamp(1.75rem, 4vh, 3rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: end;
+  }
+
+  @media (min-width: 900px) {
+    .hero-stagger-row {
+      grid-template-columns: 1.35fr 0.75fr;
+      margin-left: clamp(0rem, 4vw, 3.5rem);
+    }
+  }
+
+  .hero-slogan {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    font-weight: 800;
+    color: var(--taro-light);
+  }
+
+  .hero-desc {
+    margin: 0 0 1.65rem;
+    max-width: 54ch;
+    font-size: 1rem;
+    color: rgba(244, 240, 248, 0.85);
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  .hero-editorial-note {
+    padding: 1.25rem 1.4rem;
+    border-left: 3px solid var(--taro-purple);
+    background: rgba(36, 32, 43, 0.76);
+    backdrop-filter: blur(12px);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .note-index {
+    display: block;
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--taro-purple);
+    line-height: 1;
+    margin-bottom: 0.45rem;
+  }
+
+  .hero-editorial-note p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--mist-white);
+  }
+
+  .hero-editorial-note strong {
+    color: var(--taro-light);
+  }
+
+  /* SLIDE 2: Taro-Purple Dominant Diagonal Split */
+  .slide-brands {
+    background: linear-gradient(135deg, var(--taro-purple) 0%, var(--taro-light) 62%, var(--obsidian) 62.2%, var(--ink-black) 100%);
+    color: var(--ink-black);
+  }
+
+  .slide2-split {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .taro-orb {
+    position: absolute;
+    right: 6%;
+    top: 16%;
+    width: clamp(220px, 28vw, 420px);
+    height: clamp(220px, 28vw, 420px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #F4F0F8, #B99AE7 48%, #72558F 82%, #17151D 100%);
+    box-shadow: 0 30px 90px rgba(185, 154, 231, 0.45);
+    opacity: 0.92;
+  }
+
+  .slide2-content {
+    position: relative;
+    z-index: 4;
+  }
+
+  .ink-on-taro {
+    color: var(--ink-black);
+  }
+
+  .slide-title {
+    margin: 0.8rem 0 1rem;
+    font-size: clamp(2.5rem, 6.2vw, 5rem);
+    line-height: 1.06;
+    font-weight: 900;
+  }
+
+  .slide-lead {
+    margin: 0 0 1.8rem;
+    max-width: 58ch;
+    font-size: 1.05rem;
+  }
+
+  .brand-ticker-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-bottom: 2rem;
+    max-width: 780px;
+  }
+
+  .ticker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1.05rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink-black);
+    color: var(--mist-white);
+    border: 1px solid rgba(216, 197, 242, 0.32);
+  }
+
+  .ticker-chip:hover {
+    background: var(--obsidian);
+    border-color: var(--mist-white);
+    transform: translateY(-2px);
+  }
+
+  .chip-num {
+    color: var(--taro-purple);
+    font-style: italic;
+  }
+
+  .chip-name {
+    font-weight: 700;
+  }
+
+  .chip-price {
+    font-size: 0.8rem;
+    color: var(--taro-light);
+  }
+
+  /* SLIDE 3: Deep Purple & Obsidian Strata */
+  .slide-lines {
+    background: radial-gradient(circle at 20% 80%, rgba(185, 154, 231, 0.34), transparent 48%),
+      linear-gradient(160deg, #17151D 0%, #24202B 52%, #44315B 100%);
+    color: var(--mist-white);
+  }
+
+  .slide3-strata {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .orbital-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(216, 197, 242, 0.25);
+  }
+
+  .ring-a {
+    width: 620px;
+    height: 620px;
+    right: -140px;
+    top: -120px;
+  }
+
+  .ring-b {
+    width: 420px;
+    height: 420px;
+    right: -40px;
+    top: -20px;
+    border-color: rgba(185, 154, 231, 0.5);
+    border-style: dashed;
+  }
+
+  .slide3-content {
+    position: relative;
+    z-index: 4;
+  }
+
+  .protocol-pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-bottom: 2rem;
+  }
+
+  .pillar-pill {
+    padding: 0.65rem 1.2rem;
+    border-radius: var(--radius-pill);
+    background: rgba(185, 154, 231, 0.16);
+    border: 1px solid var(--taro-purple);
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .pillar-pill:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  /* SLIDE 4: Clients Poster */
+  .slide-clients {
+    background: linear-gradient(145deg, var(--ink-black) 0%, var(--obsidian) 60%, #37284A 100%);
+    color: var(--mist-white);
+  }
+
+  .poster-watermark {
+    position: absolute;
+    right: 4%;
+    top: 4%;
+    font-size: clamp(7rem, 19vw, 18rem);
+    font-style: italic;
+    color: rgba(185, 154, 231, 0.12);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .slide4-content {
+    position: relative;
+    z-index: 4;
+  }
+
+  .os-poster-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  .os-poster-item {
+    padding: 1.05rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: rgba(23, 21, 29, 0.8);
+    border: 1px solid var(--border-dark-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .os-poster-item:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+    transform: translateY(-3px);
+  }
+
+  .os-code {
+    font-size: 0.8rem;
+    color: var(--taro-purple);
+    font-style: italic;
+  }
+
+  .os-poster-item:hover .os-code,
+  .os-poster-item:hover span {
+    color: var(--ink-black);
+  }
+
+  .os-poster-item strong {
+    font-size: 1.08rem;
+  }
+
+  .os-poster-item span:last-child {
+    font-size: 0.8rem;
+    color: var(--muted-lilac);
+  }
+
+  /* HUD Controls */
+  .carousel-hud {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1.35rem;
+    gap: 1rem;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+  }
+
+  .hud-counter {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--mist-white);
+    background: rgba(23, 21, 29, 0.78);
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-dark-strong);
+  }
+
+  .hud-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .hud-pill {
+    width: 26px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(244, 240, 248, 0.32);
+    transition: width 320ms var(--ease-editorial), background-color 320ms;
+  }
+
+  .hud-pill.is-active {
+    width: 56px;
+    background: var(--taro-purple);
+  }
+
+  .hud-right {
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  .hud-arrow {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-pill);
+    background: rgba(23, 21, 29, 0.82);
+    border: 1px solid var(--taro-purple);
+    color: var(--taro-light);
+    font-size: 1.1rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .hud-arrow:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .carousel-progress-track {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 3px;
+    background: rgba(185, 154, 231, 0.2);
+  }
+
+  .carousel-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--deep-purple), var(--taro-purple), var(--taro-light));
+  }
+
+  @media (max-width: 767px) {
+    .fluid-sculpture {
+      width: 115vw;
+      right: -28%;
+      opacity: 0.42;
+    }
+
+    .slide-brands {
+      background: linear-gradient(180deg, var(--taro-purple) 0%, var(--taro-light) 100%);
+    }
+
+    .taro-orb {
+      opacity: 0.25;
+      right: -40px;
+      top: 10px;
+    }
+  }
+</style>
+
+<script>
+  const root = document.getElementById('editorial-carousel');
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>('.hud-pill'));
+    const prevBtn = document.getElementById('carousel-prev');
+    const nextBtn = document.getElementById('carousel-next');
+    const counter = document.getElementById('carousel-counter');
+    const progress = document.getElementById('carousel-progress');
+
+    const INTERVAL = 5000;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    let isPaused = false;
+    let touchStartX = 0;
+
+    function render(index: number) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const active = i === current;
+        s.classList.toggle('is-active', active);
+        s.setAttribute('aria-hidden', String(!active));
+      });
+      pills.forEach((p, i) => {
+        const active = i === current;
+        p.classList.toggle('is-active', active);
+        p.setAttribute('aria-selected', String(active));
+      });
+      if (counter) {
+        counter.textContent = `0${current + 1} / 0${slides.length}`;
+      }
+      restartProgress();
+    }
+
+    function restartProgress() {
+      if (!progress) return;
+      progress.style.transition = 'none';
+      progress.style.width = '0%';
+      if (reducedMotion || isPaused) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          progress.style.transition = `width ${INTERVAL}ms linear`;
+          progress.style.width = '100%';
+        });
+      });
+    }
+
+    function startAuto() {
+      if (reducedMotion) return;
+      stopAuto();
+      timer = setInterval(() => {
+        if (!isPaused && !document.hidden) {
+          render(current + 1);
+        }
+      }, INTERVAL);
+      restartProgress();
+    }
+
+    function stopAuto() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      render(current - 1);
+      startAuto();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      render(current + 1);
+      startAuto();
+    });
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const target = Number(pill.dataset.goto || '0');
+        render(target);
+        startAuto();
+      });
+    });
+
+    root.addEventListener('mouseenter', () => {
+      isPaused = true;
+      if (progress) progress.style.transition = 'none';
+    });
+
+    root.addEventListener('mouseleave', () => {
+      isPaused = false;
+      startAuto();
+    });
+
+    root.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      },
+      { passive: true }
+    );
+
+    root.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 45) {
+          render(dx < 0 ? current + 1 : current - 1);
+          startAuto();
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement?.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        render(current + 1);
+        startAuto();
+      } else if (e.key === 'ArrowLeft') {
+        render(current - 1);
+        startAuto();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAuto();
+      } else {
+        startAuto();
+      }
+    });
+
+    startAuto();
+  }
+</script>

@@ -1,0 +1,298 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getAllAirports, getAirportsByBillingType } from '@utils/airports';
+import { SITE } from '@data/site';
+
+const allAirports = getAllAirports();
+const monthlyAirports = getAirportsByBillingType('月付');
+const yearlyAirports = getAirportsByBillingType('年付');
+const lifetimeAirports = getAirportsByBillingType('一次性');
+
+const title = `2026–2027机场排行榜：综合、月付、年付与线路分类整理｜${SITE.brandName}`;
+const description =
+  '梯子精选 2026–2027 机场排行榜：按综合展示、灵活月付、百元内年付小包与不限时流量包分类整理，并明确标注商业收录序位与待核验说明。';
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026–2027机场排行榜｜梯子精选',
+  numberOfItems: allAirports.length,
+  itemListElement: allAirports.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.brandName,
+    url: `${SITE.domain}/airports/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/ranking/" schemas={[itemListSchema]}>
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">AIRPORT RANKING · 2026–2027</span>
+      <h1 class="font-display page-h1">2026–2027 机场排行榜与分类清单</h1>
+      <p class="page-lead">
+        透明披露：以下排序基于套餐起步门槛、计费形态完整度与商业收录安排整理，不代表客观测速跑分或晚高峰丢包排名。建议结合自身月耗流与本地宽带实际测试。
+      </p>
+      <div class="anchor-pills">
+        <a href="#overall">综合展示 ({allAirports.length})</a>
+        <a href="#monthly">月付机场 ({monthlyAirports.length})</a>
+        <a href="#yearly">年付小包 ({yearlyAirports.length})</a>
+        <a href="#lifetime">不限时包 ({lifetimeAirports.length})</a>
+        <a href="/articles/2027-airport-ranking-guide/">阅读 2027 排行选购指南 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overall Ranking Table -->
+  <section class="band-taro rank-band" id="overall">
+    <div class="container">
+      <h2 class="section-h2 font-display">综合推荐展示总表</h2>
+      <div class="table-scroll rank-table-box">
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>序位</th>
+              <th>机场品牌</th>
+              <th>首推套餐</th>
+              <th>价格区间</th>
+              <th>计费形态</th>
+              <th>优惠码</th>
+              <th>核验状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allAirports.map((b, idx) => (
+              <tr>
+                <td class="font-serif-num rank-num">0{idx + 1}</td>
+                <td>
+                  <strong><a href={`/airports/${b.slug}/`}>{b.brandName}</a></strong>
+                  <div class="sub-tag">{b.tagline}</div>
+                </td>
+                <td>{b.recommendedPlan}</td>
+                <td class="price-td">{b.priceRange}</td>
+                <td>{b.billingTypes.join(' / ')}</td>
+                <td><code>{b.promoCode || '见官网'}</code></td>
+                <td>{b.verificationStatus}</td>
+                <td class="op-td">
+                  <a href={`/airports/${b.slug}/`}>档案</a>
+                  <span>·</span>
+                  <a href={`/articles/${b.reviewSlug}/`}>评测</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Monthly & Yearly Split -->
+  <section class="band-dark sub-rank-band" id="monthly">
+    <div class="container">
+      <h2 class="section-h2 font-display">月付机场推荐（支持按月灵活续费）</h2>
+      <p class="sub-lead">适合首次试水、测试本地电信/联通/移动运营商兼容性，或不想一次性预付年费的读者。</p>
+      <div class="mini-grid">
+        {monthlyAirports.map((b) => (
+          <a href={`/airports/${b.slug}/`} class="mini-card">
+            <span class="font-serif-num code">{b.brandCode}</span>
+            <h3>{b.brandName}</h3>
+            <p>{b.priceRange}</p>
+            <span>流量：{b.trafficSummary}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band-obsidian sub-rank-band" id="yearly">
+    <div class="container">
+      <h2 class="section-h2 font-display">年付小包机场推荐（百元内全年轻度备用）</h2>
+      <p class="sub-lead">适合每月流量需求在 50G–60G 以内、注重全年低成本冗余的用户。</p>
+      <div class="mini-grid">
+        {yearlyAirports.map((b) => (
+          <a href={`/airports/${b.slug}/`} class="mini-card">
+            <span class="font-serif-num code">{b.brandCode}</span>
+            <h3>{b.brandName}</h3>
+            <p>{b.recommendedPlan}</p>
+            <span>优惠码：{b.promoCode || '见官网'}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band-dark sub-rank-band" id="lifetime">
+    <div class="container">
+      <h2 class="section-h2 font-display">不限时一次性流量包</h2>
+      <p class="sub-lead">流量不按月清零，适合极低频使用或作为长期第二备选订阅。</p>
+      <div class="mini-grid">
+        {lifetimeAirports.map((b) => (
+          <a href={`/airports/${b.slug}/`} class="mini-card">
+            <span class="font-serif-num code">{b.brandCode}</span>
+            <h3>{b.brandName}</h3>
+            <p>399 元 / 600G（用完为止）</p>
+            <span>优惠码：{b.promoCode || '见官网'}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.8rem) 0;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 1rem;
+    font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.5rem;
+    color: var(--muted-lilac);
+    max-width: 66ch;
+  }
+
+  .anchor-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .anchor-pills a {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--taro-light);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .anchor-pills a:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .rank-band,
+  .sub-rank-band {
+    padding: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .section-h2 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  }
+
+  .sub-lead {
+    margin: -0.6rem 0 1.5rem;
+    color: var(--muted-lilac);
+  }
+
+  .rank-table-box {
+    background: var(--ink-black);
+    padding: 0.4rem;
+  }
+
+  .rank-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--mist-white);
+    font-size: 0.9rem;
+  }
+
+  .rank-table th {
+    padding: 0.9rem;
+    background: var(--obsidian);
+    color: var(--taro-light);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .rank-table td {
+    padding: 0.9rem;
+    border-top: 1px solid var(--border-dark);
+  }
+
+  .rank-num {
+    color: var(--taro-purple);
+    font-style: italic;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .sub-tag {
+    font-size: 0.78rem;
+    color: var(--muted-lilac);
+    margin-top: 0.2rem;
+  }
+
+  .price-td {
+    color: var(--taro-light);
+    font-weight: 700;
+  }
+
+  .op-td {
+    white-space: nowrap;
+  }
+
+  .op-td a {
+    color: var(--taro-light);
+    font-weight: 700;
+  }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.1rem;
+  }
+
+  .mini-card {
+    padding: 1.45rem;
+    border-radius: var(--radius-md);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .band-obsidian .mini-card {
+    background: var(--ink-black);
+  }
+
+  .mini-card:hover {
+    border-color: var(--taro-purple);
+    transform: translateY(-3px);
+  }
+
+  .code {
+    color: var(--taro-purple);
+    font-style: italic;
+  }
+
+  .mini-card h3 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .mini-card p {
+    margin: 0;
+    color: var(--taro-light);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .mini-card span:last-child {
+    font-size: 0.82rem;
+    color: var(--muted-lilac);
+  }
+</style>

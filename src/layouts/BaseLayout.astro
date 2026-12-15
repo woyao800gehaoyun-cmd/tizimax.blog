@@ -1,0 +1,222 @@
+---
+import '@fontsource/playfair-display/600.css';
+import '@fontsource/playfair-display/700.css';
+import '@fontsource/playfair-display/700-italic.css';
+import '@styles/global.css';
+import SiteHeader from '@components/Header/SiteHeader.astro';
+import SiteFooter from '@components/Footer/SiteFooter.astro';
+import SearchModal from '@components/Search/SearchModal.astro';
+import { SITE } from '@data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  schemas?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  publishedTime,
+  modifiedTime = SITE.updatedAt,
+  schemas = [],
+  noindex = false,
+} = Astro.props;
+
+const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = new URL(normalizedPath, SITE.domain).toString();
+const ogImageUrl = new URL(SITE.ogImage, SITE.domain).toString();
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.brandName,
+  url: SITE.siteUrl,
+  logo: new URL('/favicon.svg', SITE.domain).toString(),
+  description: SITE.homeDescription,
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.brandName,
+  url: SITE.siteUrl,
+  inLanguage: SITE.language,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE.domain}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const allSchemas = [orgSchema, websiteSchema, ...schemas];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.brandName} RSS`} href="/rss.xml" />
+    <meta name="theme-color" content="#17151D" />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.brandName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <!-- Twitter / Edge Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">跳转到正文内容</a>
+    <SiteHeader currentPath={Astro.url.pathname} />
+    <main id="main-content" data-pagefind-body={!noindex ? '' : undefined}>
+      <slot />
+    </main>
+    <SiteFooter />
+    <SearchModal />
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="回到顶部" hidden>
+      ↑
+    </button>
+
+    <style>
+      .back-to-top {
+        position: fixed;
+        right: 1.35rem;
+        bottom: 1.5rem;
+        z-index: 90;
+        width: 46px;
+        height: 46px;
+        border-radius: var(--radius-pill);
+        background: var(--taro-purple);
+        color: var(--ink-black);
+        font-weight: 900;
+        font-size: 1.15rem;
+        box-shadow: 0 12px 30px rgba(23, 21, 29, 0.5);
+        border: 1.5px solid var(--ink-black);
+      }
+
+      .back-to-top:hover {
+        background: var(--taro-light);
+        transform: translateY(-3px);
+      }
+    </style>
+
+    <script>
+      // 1. Scroll Reveal Observer
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && revealEls.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 2. Number Counter Animation
+      const counters = document.querySelectorAll<HTMLElement>('[data-counter]');
+      if ('IntersectionObserver' in window && counters.length) {
+        const cio = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target as HTMLElement;
+              const target = Number(el.dataset.counter || '0');
+              const suffix = el.dataset.suffix || '';
+              if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                el.textContent = `${target}${suffix}`;
+                cio.unobserve(el);
+                return;
+              }
+              const duration = 820;
+              const start = performance.now();
+              function tick(now: number) {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = `${Math.round(target * eased)}${suffix}`;
+                if (progress < 1) requestAnimationFrame(tick);
+              }
+              requestAnimationFrame(tick);
+              cio.unobserve(el);
+            });
+          },
+          { threshold: 0.35 }
+        );
+        counters.forEach((c) => cio.observe(c));
+      }
+
+      // 3. Subtle 3D Card Tilt & Purple Spotlight Follow
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLElement>('.tilt-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-3px)`;
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+          });
+        });
+
+        document.querySelectorAll<HTMLElement>('.glow-stage').forEach((stage) => {
+          stage.addEventListener('mousemove', (e) => {
+            const rect = stage.getBoundingClientRect();
+            stage.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            stage.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          });
+        });
+      }
+
+      // 4. Back to Top
+      const btt = document.getElementById('back-to-top');
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!btt) return;
+          btt.hidden = window.scrollY < 420;
+        },
+        { passive: true }
+      );
+      btt?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,104 @@
+{
+  "slug": "guangnianti",
+  "brandName": "光年梯",
+  "brandCode": "TM-001",
+  "tagline": "百元内限时年付小包与120G宽裕入门月付并行的全能起点",
+  "summary": "梯子精选本期优先展示品牌（序号 TM-001）。光年梯将全年入门门槛压至 89 元/年（每月 50G 限时年付小包），同时提供 18 元/月 120G 的宽裕基础月付档，搭配优惠码 GNT80 后，既能满足轻度全年备用，也适合新手首次低成本验证本地宽带兼容性。",
+  "officialWebsite": "以官方注册入口为准",
+  "registrationUrl": "https://gnt001.gntvipaff.cc/#/?code=3Nq3FpHu",
+  "promoCode": "GNT80",
+  "recommendedPlan": "限时年付小包（89元/年 · 每月50G）",
+  "displayNote": "展示序位 TM-001（基于套餐门槛、年付与月付兼顾结构及商业收录综合排布，不代表客观测速排名）。首推 89 元/年每月 50G 限时年付小包，常规月付 18 元起即享 120G。",
+  "plans": [
+    {
+      "name": "限时年付小包（首推）",
+      "price": "89元/年（折前）",
+      "priceNum": 89,
+      "billingCycle": "年付",
+      "traffic": "每月 50G",
+      "trafficGb": 50,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "适合轻度查资料、日常办公同步或作为第二条低成本全年备用订阅，支持优惠码 GNT80"
+    },
+    {
+      "name": "基础套餐",
+      "price": "18元/月（折前）",
+      "priceNum": 18,
+      "billingCycle": "月付",
+      "traffic": "120G",
+      "trafficGb": 120,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "折前单 GB 约 0.15 元，入门即有 120G 缓冲，试错容错率较高"
+    },
+    {
+      "name": "晋级版",
+      "price": "34元/月（折前）",
+      "priceNum": 34,
+      "billingCycle": "月付",
+      "traffic": "220G",
+      "trafficGb": 220,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "面向多终端日常通勤与中高频高清视频场景"
+    },
+    {
+      "name": "专业版",
+      "price": "68元/月（折前）",
+      "priceNum": 68,
+      "billingCycle": "月付",
+      "traffic": "450G",
+      "trafficGb": 450,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "适配大流量文件同步与重度流媒体工作流"
+    },
+    {
+      "name": "至尊版",
+      "price": "130元/月（折前）",
+      "priceNum": 130,
+      "billingCycle": "月付",
+      "traffic": "待核验",
+      "trafficGb": 0,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "高阶大流量月付档，具体月流量额度以官方结算页面披露为准"
+    }
+  ],
+  "priceRange": "18元–130元/月（年付小包 89元/年）",
+  "minMonthlyPrice": 18,
+  "billingTypes": ["月付", "年付"],
+  "trafficSummary": "50G–450G+/月",
+  "trafficCycle": "按月重置",
+  "lineTypes": ["待核验"],
+  "protocols": ["待核验"],
+  "clients": ["Clash Verge", "Clash Meta", "V2RayN", "Shadowrocket", "v2rayNG"],
+  "ipType": "待核验",
+  "features": [
+    "89 元/年（每月 50G）限时年付小包，折合月均约 7.4 元",
+    "基础月付 18 元即给到 120G，起步流量比常规 50G–100G 档更宽裕",
+    "配备专属优惠码 GNT80，下单前可直接在官方页面核对实际折后价"
+  ],
+  "suitableFor": [
+    "预算控制在百元以内、需要全年低成本轻度备用订阅的用户",
+    "首次选购机场、打算先用 18 元 120G 月付验证本地运营商线路表现的读者"
+  ],
+  "pros": [
+    "年付小包与月付基础档均具备直观的价格与额度优势",
+    "月付四档（18 / 34 / 68 / 130 元）梯度清晰，扩容平滑",
+    "专属优惠码核价流程清晰"
+  ],
+  "limitations": [
+    "暂未提供不限时一次性流量包，不适合极低频跨年囤量需求",
+    "节点底层线路构成、协议列表、设备并发数及至尊版流量额度仍标注待核验"
+  ],
+  "officialSource": "本项目核验的一手套餐及官方注册入口资料（核验日期：2026-12-14）",
+  "verificationStatus": "部分核验",
+  "lastVerifiedDate": "2026-12-14",
+  "updatedAt": "2026-12-15",
+  "featured": true,
+  "ctaEnabled": true,
+  "sortOrder": 1,
+  "reviewSlug": "guangnianti-review"
+}

@@ -1,0 +1,186 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '@data/site';
+
+const troubleshootingArticles = (await getCollection('articles')).filter(
+  (a) => a.data.category === 'troubleshooting'
+);
+
+const faqs = [
+  {
+    q: '导入机场订阅时提示网络错误或拉取超时怎么办？',
+    a: '优先检查本地系统时间是否准确、是否开启了旧代理导致环回拦截，并确认是否使用了官方最新备用订阅域名。若格式不匹配（例如将通用订阅导入旧版 Clash），请更换为 Clash Verge Rev 或开启客户端内兼容解析。',
+  },
+  {
+    q: '节点延迟测试显示正常，但浏览器仍然打不开网页怎么排查？',
+    a: '通常由系统代理未接管、浏览器插件（如 SwitchyOmega）规则冲突、DNS 污染或防火墙拦截端口引起。可先在客户端开启系统代理或 TUN 模式，并尝试切换浏览器无痕窗口定位原因。',
+  },
+  {
+    q: '为什么旧版 Clash for Windows 导入 2026–2027 新机场订阅会报错？',
+    a: 'Clash for Windows 已停止维护多年，其旧版内核不支持 VLESS Reality、Hysteria2 等新一代协议字段。升级迁移到持续维护的 Clash Verge Rev（Mihomo 内核）或 sing-box 客户端即可彻底解决。',
+  },
+  {
+    q: '按月重置的流量没用完会结转到下个月吗？',
+    a: '绝大多数月付和年付套餐的月度流量均采用到期清零重置制，不会结转。若您使用频率极低且希望跨月保留流量，建议优先考察支持“用完为止”的不限时一次性流量包。',
+  },
+  {
+    q: '同一份订阅可以在手机和电脑上同时使用吗？',
+    a: '是否允许以及允许多少台设备同时在线取决于具体机场的并发限制策略。由于部分品牌未在公开说明中写明上限，本站均标注为“待核验”，购买前请在官方套餐详情页确认。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
+const title = `故障排查与常见问题 FAQ｜${SITE.brandName}`;
+const description =
+  '解决机场连接失败、订阅失效、配置格式错误、旧客户端兼容性与代理分流异常等高频问题，附带完整实操排障指南。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/faq/" schemas={[faqSchema]}>
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">TROUBLESHOOTING &amp; FAQ · 故障排查</span>
+      <h1 class="font-display page-h1">故障排查与高频问答</h1>
+      <p class="page-lead">
+        遇到节点连不上、订阅拉取报错、系统代理无效或客户端兼容断代？按现象快速定位根因与修复步骤。
+      </p>
+    </div>
+  </section>
+
+  <section class="band-taro guides-band">
+    <div class="container">
+      <h2 class="section-h2 font-display">专项排障指南</h2>
+      <div class="ts-grid">
+        {troubleshootingArticles.map((a) => (
+          <a href={`/articles/${a.id}/`} class="ts-card">
+            <h3>{a.data.title}</h3>
+            <p>{a.data.description}</p>
+            <span>查看排障步骤 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band-obsidian faq-sec">
+    <div class="container-narrow">
+      <h2 class="section-h2 font-display">常见问题解答</h2>
+      <div class="faq-stack">
+        {faqs.map((item, i) => (
+          <details class="faq-box" open={i === 0}>
+            <summary>
+              <span class="font-serif-num f-idx">0{i + 1}</span>
+              <span>{item.q}</span>
+            </summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.8rem) 0;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.9rem;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+  }
+
+  .page-lead {
+    margin: 0;
+    color: var(--muted-lilac);
+    max-width: 62ch;
+  }
+
+  .guides-band,
+  .faq-sec {
+    padding: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .section-h2 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  }
+
+  .ts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .ts-card {
+    padding: 1.65rem;
+    border-radius: var(--radius-lg);
+    background: var(--ink-black);
+    color: var(--mist-white);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .ts-card h3 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .ts-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted-lilac);
+  }
+
+  .ts-card span {
+    margin-top: auto;
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+
+  .faq-stack {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .faq-box {
+    background: var(--ink-black);
+    border: 1px solid var(--border-dark-strong);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.35rem;
+  }
+
+  .faq-box summary {
+    cursor: pointer;
+    display: flex;
+    gap: 0.8rem;
+    font-weight: 700;
+    color: var(--mist-white);
+  }
+
+  .f-idx {
+    color: var(--taro-purple);
+    font-style: italic;
+  }
+
+  .faq-box p {
+    margin: 0.75rem 0 0 2rem;
+    color: var(--muted-lilac);
+    font-size: 0.94rem;
+  }
+</style>

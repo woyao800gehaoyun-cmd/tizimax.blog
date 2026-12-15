@@ -1,0 +1,50 @@
+关键词,主关键词,辅助关键词,搜索意图,目标URL,页面类型,内容集群,内链目标,优化状态
+2026–2027机场推荐,2026–2027机场推荐,机场推荐|机场品牌评测|机场选购指南,商业调研与选购,/,首页,核心推荐,/articles/2026-2027-airport-recommendation/|/ranking/|/brands/,已完成
+机场推荐,2026–2027机场推荐,稳定机场推荐|高速机场推荐|性价比机场推荐,综合推荐指南,/articles/2026-2027-airport-recommendation/,支柱文章,核心推荐,/airports/|/ranking/|/compare/,已完成
+2026–2027梯子推荐,2026–2027梯子推荐,梯子推荐|好用的梯子|2027梯子推荐,综合选购比较,/articles/2026-2027-ladder-recommendation/,支柱文章,核心推荐,/articles/2026-2027-airport-recommendation/|/brands/|/clients/,已完成
+机场排行榜,2027机场排行榜,机场排名|月付机场|年付机场,榜单与分类筛选,/ranking/,专题聚合页,核心推荐,/airports/guangnianti/|/airports/jilianyun/|/compare/,已完成
+机场排行榜与选购指南,2027机场排行榜,机场哪个好|机场购买指南,深度选购评估,/articles/2027-airport-ranking-guide/,支柱文章,核心推荐,/ranking/|/articles/airport-pricing-billing-guide/,已完成
+机场品牌大全,机场品牌大全,机场品牌推荐|全部机场品牌,品牌索引浏览,/articles/airport-brands-directory/,列表文章,品牌库,/brands/|/airports/guangnianti/|/airports/jilianyun/,已完成
+机场品牌对比,机场品牌对比,机场对比|机场评测|套餐对比,交互式横向对比,/compare/,交互工具页,品牌库,/brands/|/articles/airport-brand-comparison-guide/,已完成
+机场品牌对比指南,机场品牌对比,机场对比|机场怎么选,方法论与评测,/articles/airport-brand-comparison-guide/,深度文章,品牌库,/compare/|/ranking/,已完成
+机场套餐价格与流量计费,机场套餐,机场流量|机场月付|机场年付,计费模型科普,/articles/airport-pricing-billing-guide/,深度文章,核心推荐,/ranking/|/compare/,已完成
+中转机场,中转机场,中转线路|公网中转|隧道中转,线路技术科普,/articles/transit-airport-guide/,专题文章,线路图鉴,/lines/|/articles/transit-vs-direct-airport/,已完成
+BGP机场,BGP机场,BGP线路|BGP和普通线路区别|三网优化,线路技术科普,/articles/bgp-airport-guide/,专题文章,线路图鉴,/lines/|/articles/transit-airport-guide/,已完成
+直连机场,直连机场,直连线路|CN2 GIA|直连优缺点,线路技术科普,/articles/direct-airport-guide/,专题文章,线路图鉴,/lines/|/articles/transit-vs-direct-airport/,已完成
+IPLC与IEPL线路区别,IPLC机场,IEPL机场|专线机场|机场线路区别,技术深度对比,/articles/iplc-vs-iepl-guide/,专题文章,线路图鉴,/lines/|/articles/transit-airport-guide/,已完成
+中转与直连机场哪个好,中转和直连哪个好,机场线路区别|稳定性对比,决策对比,/articles/transit-vs-direct-airport/,专题文章,线路图鉴,/articles/transit-airport-guide/|/articles/direct-airport-guide/,已完成
+原生IP机场,原生IP机场,机场IP类型|流媒体解锁,IP属性科普,/articles/native-ip-airport-guide/,专题文章,IP类型,/articles/native-vs-residential-ip/|/lines/,已完成
+家宽IP机场,家宽IP机场,家庭宽带IP|双ISP IP,IP属性科普,/articles/home-broadband-ip-airport-guide/,专题文章,IP类型,/articles/residential-ip-airport-guide/,已完成
+住宅IP机场,住宅IP机场,住宅IP和机房IP区别|数据中心IP,IP属性科普,/articles/residential-ip-airport-guide/,专题文章,IP类型,/articles/native-vs-residential-ip/,已完成
+原生IP和住宅IP区别,原生IP和住宅IP区别,机房IP机场|住宅IP和机房IP区别,概念辨析,/articles/native-vs-residential-ip/,专题文章,IP类型,/articles/native-ip-airport-guide/|/articles/residential-ip-airport-guide/,已完成
+SS机场,SS机场,Shadowsocks机场|AEAD加密|SS2022,协议百科,/articles/ss-airport-guide/,协议专题,协议百科,/protocols/|/articles/v2ray-airport-guide/,已完成
+SSR机场,SSR机场,ShadowsocksR机场|老旧协议兼容,协议百科,/articles/ssr-airport-guide/,协议专题,协议百科,/protocols/|/articles/ss-airport-guide/,已完成
+V2Ray机场,V2Ray机场,VMess机场|SS和V2Ray哪个好,协议百科,/articles/v2ray-airport-guide/,协议专题,协议百科,/protocols/|/articles/vless-protocol-guide/,已完成
+Trojan机场,Trojan机场,Trojan和V2Ray区别|TLS伪装,协议百科,/articles/trojan-airport-guide/,协议专题,协议百科,/protocols/|/articles/v2ray-airport-guide/,已完成
+VLESS协议指南,VLESS机场,Reality协议|XTLS Vision|机场协议区别,协议百科,/articles/vless-protocol-guide/,协议专题,协议百科,/protocols/|/articles/sing-box-complete-guide/,已完成
+sing-box完整指南,sing-box机场,sing-box配置|新一代代理核心,协议与核心,/articles/sing-box-complete-guide/,协议专题,协议百科,/articles/sing-box-client-tutorial/|/protocols/,已完成
+Clash机场推荐指南,Clash机场,Clash订阅|规则分流|客户端选择,客户端生态,/articles/clash-airport-recommendation-guide/,客户端专题,客户端中心,/articles/clash-verge-tutorial/|/articles/clash-meta-tutorial/,已完成
+Windows机场客户端指南,Windows机场,机场Windows客户端|Windows代理客户端|Windows机场推荐,平台聚合指南,/articles/windows-airport-clients-guide/,平台指南,客户端中心,/articles/clash-verge-tutorial/|/articles/v2rayn-tutorial/,已完成
+Clash Verge使用教程,Clash Verge机场,Clash Verge Rev|Windows订阅导入,实操教程,/articles/clash-verge-tutorial/,实操教程,使用教程,/articles/airport-subscription-import-tutorial/|/guides/,已完成
+Clash Meta使用教程,Clash Meta机场,Mihomo内核|新协议支持,实操教程,/articles/clash-meta-tutorial/,实操教程,使用教程,/articles/clash-verge-tutorial/|/protocols/,已完成
+Clash for Windows历史版本与兼容指南,Clash for Windows机场,CFW停更迁移|机场兼容性,迁移与兼容,/articles/clash-for-windows-legacy-compatibility/,兼容指南,使用教程,/articles/clash-verge-tutorial/|/faq/,已完成
+V2RayN使用教程,V2RayN机场,v2rayN订阅|V2Ray订阅|Windows客户端,实操教程,/articles/v2rayn-tutorial/,实操教程,使用教程,/articles/windows-airport-clients-guide/|/articles/v2ray-airport-guide/,已完成
+Mac机场客户端指南,Mac机场,机场Mac客户端|macOS机场|Mac Clash客户端|Mac V2Ray客户端,平台聚合指南,/articles/mac-airport-clients-guide/,平台指南,客户端中心,/articles/clash-verge-tutorial/|/articles/stash-tutorial/,已完成
+Android机场客户端指南,Android机场,安卓机场|机场安卓客户端|安卓梯子推荐|安卓Clash机场,平台聚合指南,/articles/android-airport-clients-guide/,平台指南,客户端中心,/articles/v2rayng-tutorial/|/clients/,已完成
+v2rayNG使用教程,v2rayNG机场,v2rayNG订阅|Android代理客户端,实操教程,/articles/v2rayng-tutorial/,实操教程,使用教程,/articles/android-airport-clients-guide/|/articles/airport-subscription-import-tutorial/,已完成
+iOS机场客户端指南,iOS机场,iPhone机场|机场iPhone客户端|苹果机场客户端|iOS代理客户端,平台聚合指南,/articles/ios-airport-clients-guide/,平台指南,客户端中心,/articles/shadowrocket-tutorial/|/articles/quantumult-x-tutorial/|/articles/stash-tutorial/,已完成
+Shadowrocket小火箭完整教程,Shadowrocket机场,小火箭机场|Shadowrocket订阅|小火箭订阅,实操教程,/articles/shadowrocket-tutorial/,实操教程,使用教程,/articles/ios-airport-clients-guide/|/guides/,已完成
+Quantumult X使用教程,Quantumult X机场,圈X配置|iOS分流规则,实操教程,/articles/quantumult-x-tutorial/,实操教程,使用教程,/articles/ios-airport-clients-guide/|/guides/,已完成
+Stash使用教程,Stash机场,iOS Clash客户端|macOS Stash,实操教程,/articles/stash-tutorial/,实操教程,使用教程,/articles/ios-airport-clients-guide/|/articles/clash-airport-recommendation-guide/,已完成
+Linux机场客户端指南,Linux机场,Linux代理客户端|Linux机场订阅|Linux代理配置|liunx机场,平台聚合指南,/articles/linux-airport-clients-guide/,平台指南,客户端中心,/articles/sing-box-client-tutorial/|/clients/,已完成
+sing-box客户端教程,sing-box客户端教程,Linux客户端教程|sing-box订阅配置,实操教程,/articles/sing-box-client-tutorial/,实操教程,使用教程,/articles/sing-box-complete-guide/|/articles/linux-airport-clients-guide/,已完成
+机场订阅导入教程,机场订阅导入,机场订阅|节点配置|订阅转换,实操教程,/articles/airport-subscription-import-tutorial/,实操教程,故障排查,/articles/airport-subscription-failed-troubleshooting/|/guides/,已完成
+机场连接失败排查,机场连接失败,节点连不上|代理无网|DNS异常,故障排查,/articles/airport-connection-failed-troubleshooting/,排障指南,故障排查,/faq/|/articles/airport-subscription-failed-troubleshooting/,已完成
+机场订阅失效排查,机场订阅失效,订阅更新失败|拉取超时|域名替换,故障排查,/articles/airport-subscription-failed-troubleshooting/,排障指南,故障排查,/faq/|/articles/airport-subscription-import-tutorial/,已完成
+机场线路质量判断指南,机场线路,机场节点|晚高峰测试|延迟与丢包判断,方法论指南,/articles/airport-line-quality-guide/,深度文章,线路图鉴,/lines/|/articles/2026-2027-airport-recommendation/,已完成
+光年梯评测,光年梯评测,光年梯套餐|光年梯优惠码|89元年付机场,品牌深度评测,/articles/guangnianti-review/,品牌评测,品牌评测,/airports/guangnianti/|/compare/,已完成
+极连云评测,极连云评测,极连云套餐|极连云不限时|极连云优惠码,品牌深度评测,/articles/jilianyun-review/,品牌评测,品牌评测,/airports/jilianyun/|/compare/,已完成
+边缘节点评测,边缘节点评测,边缘节点套餐|边缘节点优惠码|100G月付机场,品牌深度评测,/articles/bianyuan-review/,品牌评测,品牌评测,/airports/bianyuan/|/compare/,已完成
+快狸评测,快狸评测,快狸套餐|灵狸250G|快狸优惠码,品牌深度评测,/articles/kuaili-review/,品牌评测,品牌评测,/airports/kuaili/|/compare/,已完成
+速界评测,速界评测,速界套餐|速界优惠码|130G月付机场,品牌深度评测,/articles/sujie-review/,品牌评测,品牌评测,/airports/sujie/|/compare/,已完成
+可信云评测,可信云评测,可信云套餐|可信云1.2T|可信云优惠码,品牌深度评测,/articles/kexinyun-review/,品牌评测,品牌评测,/airports/kexinyun/|/compare/,已完成

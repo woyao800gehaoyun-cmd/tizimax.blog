@@ -1,0 +1,168 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getAllAirports } from '@utils/airports';
+import { SITE } from '@data/site';
+
+const airports = getAllAirports();
+const title = `2026–2027机场推荐与品牌总览｜${SITE.brandName}`;
+const description =
+  '梯子精选 2026–2027 机场推荐总览页：汇总已核验机场品牌、月付与年付套餐门槛、优惠码与深度评测入口，并提供透明的选购方法论。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/airports/">
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">AIRPORT RECOMMENDATIONS · 2026–2027</span>
+      <h1 class="font-display page-h1">2026–2027 机场推荐总览</h1>
+      <p class="page-lead">
+        先看懂套餐计费模型、月付/年付门槛与本地宽带实测原则，再进入具体品牌档案。下方列表直接由动态机场数据库渲染，新增品牌自动上线。
+      </p>
+      <div class="hero-links">
+        <a href="/articles/2026-2027-airport-recommendation/" class="btn btn-taro">阅读机场推荐完整指南 →</a>
+        <a href="/articles/2026-2027-ladder-recommendation/" class="btn btn-outline-taro">2026–2027 梯子推荐</a>
+        <a href="/compare/" class="btn btn-outline-taro">套餐横向对比器</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-taro list-band">
+    <div class="container">
+      <div class="brand-rows">
+        {airports.map((b, i) => (
+          <article class="rec-card">
+            <div class="rec-left">
+              <span class="rec-index font-serif-num">0{i + 1} · {b.brandCode}</span>
+              <h2 class="font-display"><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h2>
+              <p class="rec-tag">{b.tagline}</p>
+              <p class="rec-sum">{b.summary}</p>
+            </div>
+            <div class="rec-right">
+              <div class="rec-kv"><span>首推套餐</span><strong>{b.recommendedPlan}</strong></div>
+              <div class="rec-kv"><span>价格区间</span><strong>{b.priceRange}</strong></div>
+              <div class="rec-kv"><span>优惠码</span><strong>{b.promoCode || '见官网'}</strong></div>
+              <div class="rec-kv"><span>核验状态</span><strong>{b.verificationStatus}（{b.lastVerifiedDate}）</strong></div>
+              <div class="rec-actions">
+                <a href={`/airports/${b.slug}/`} class="btn btn-taro btn-sm">品牌档案</a>
+                <a href={`/articles/${b.reviewSlug}/`} class="btn btn-outline-taro btn-sm">深度评测</a>
+                {b.ctaEnabled && (
+                  <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" class="btn btn-outline-taro btn-sm">
+                    官方入口 ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.7rem 0 1rem;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.65rem;
+    max-width: 64ch;
+    color: var(--muted-lilac);
+  }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .list-band {
+    padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+  }
+
+  .brand-rows {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .rec-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+    border-radius: var(--radius-lg);
+    background: var(--ink-black);
+    color: var(--mist-white);
+  }
+
+  @media (min-width: 900px) {
+    .rec-card {
+      grid-template-columns: 1.35fr 1fr;
+      align-items: center;
+    }
+  }
+
+  .rec-index {
+    color: var(--taro-purple);
+    font-style: italic;
+  }
+
+  .rec-left h2 {
+    margin: 0.35rem 0 0.45rem;
+    font-size: 1.9rem;
+  }
+
+  .rec-tag {
+    margin: 0 0 0.65rem;
+    color: var(--taro-light);
+    font-weight: 700;
+  }
+
+  .rec-sum {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted-lilac);
+  }
+
+  .rec-right {
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .rec-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border-dark);
+    padding-bottom: 0.45rem;
+  }
+
+  .rec-kv span {
+    color: var(--muted-lilac);
+  }
+
+  .rec-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.4rem;
+  }
+
+  .btn-sm {
+    padding: 0.5rem 0.95rem;
+    font-size: 0.84rem;
+  }
+</style>

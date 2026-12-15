@@ -1,0 +1,106 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '@data/site';
+
+const articles = (await getCollection('articles')).filter((a) => a.data.category === 'protocols');
+const title = `代理协议百科：SS、SSR、V2Ray、VMess、VLESS、Trojan与sing-box｜${SITE.brandName}`;
+const description =
+  '详解 Shadowsocks (SS)、SSR、V2Ray/VMess、VLESS Reality、Trojan 与新一代 sing-box 核心的加密机制、伪装特点与客户端兼容关系。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/protocols/">
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">PROTOCOL ENCYCLOPEDIA · 协议百科</span>
+      <h1 class="font-display page-h1">代理协议技术百科</h1>
+      <p class="page-lead">
+        从经典的 SS/SSR，到 V2Ray 生态的 VMess 与 VLESS，再到 TLS 伪装的 Trojan 与统一核心 sing-box，理解协议代际演进与客户端兼容性。
+      </p>
+    </div>
+  </section>
+
+  <section class="band-obsidian cards-band">
+    <div class="container">
+      <div class="proto-grid">
+        {articles.map((a, idx) => (
+          <a href={`/articles/${a.id}/`} class="proto-card tilt-card">
+            <span class="font-serif-num p-num">0{idx + 1}</span>
+            <h2 class="font-display">{a.data.title}</h2>
+            <p>{a.data.description}</p>
+            <span class="p-more">进入协议词条 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.8rem) 0;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.9rem;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+  }
+
+  .page-lead {
+    margin: 0;
+    color: var(--muted-lilac);
+    max-width: 62ch;
+  }
+
+  .cards-band {
+    padding: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .proto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.35rem;
+  }
+
+  .proto-card {
+    padding: 1.85rem;
+    border-radius: var(--radius-lg);
+    background: var(--ink-black);
+    border: 1px solid var(--border-dark-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .proto-card:hover {
+    border-color: var(--taro-purple);
+  }
+
+  .p-num {
+    color: var(--taro-purple);
+    font-style: italic;
+    font-size: 1.25rem;
+  }
+
+  .proto-card h2 {
+    margin: 0;
+    font-size: 1.45rem;
+  }
+
+  .proto-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted-lilac);
+  }
+
+  .p-more {
+    margin-top: auto;
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+</style>

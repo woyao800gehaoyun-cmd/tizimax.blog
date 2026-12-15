@@ -1,0 +1,261 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getAllAirports } from '@utils/airports';
+import { SITE } from '@data/site';
+
+const airports = getAllAirports();
+const title = `机场品牌库与动态筛选列表（共收录 ${airports.length} 家）｜${SITE.brandName}`;
+const description =
+  '梯子精选动态机场品牌库，支持按月付、年付、不限时流量包筛选，以及按起步月价与套餐数量排序，方便快速定位目标品牌。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/brands/">
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">DYNAMIC BRAND DATABASE · 无限扩展架构</span>
+      <h1 class="font-display page-h1">机场品牌库</h1>
+      <p class="page-lead">
+        当前已收录 <strong>{airports.length}</strong> 家机场品牌档案。支持关键词检索、计费周期筛选与价格排序，点击任意品牌可进入完整套餐表与深度评测。
+      </p>
+
+      <div class="controls-bar">
+        <input
+          type="search"
+          id="brand-search"
+          class="brand-input"
+          placeholder="搜索品牌名称、优惠码或套餐关键词..."
+          aria-label="筛选品牌"
+        />
+        <select id="brand-billing" class="brand-select" aria-label="按计费类型筛选">
+          <option value="all">全部计费形态</option>
+          <option value="月付">支持月付</option>
+          <option value="年付">含限时年付小包</option>
+          <option value="一次性">含不限时流量包</option>
+        </select>
+        <select id="brand-sort" class="brand-select" aria-label="排序方式">
+          <option value="order">默认展示序位</option>
+          <option value="price-asc">月付起步价从低到高</option>
+          <option value="plans-desc">已核验套餐数从多到少</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-obsidian grid-band">
+    <div class="container">
+      <div class="brands-grid" id="brands-grid">
+        {airports.map((b) => (
+          <article
+            class="brand-tile tilt-card"
+            data-name={`${b.brandName} ${b.tagline} ${b.promoCode || ''} ${b.priceRange}`.toLowerCase()}
+            data-billing={b.billingTypes.join(',')}
+            data-order={b.sortOrder}
+            data-price={b.minMonthlyPrice}
+            data-plans={b.plans.length}
+          >
+            <div class="tile-top">
+              <span class="font-serif-num tile-code">{b.brandCode}</span>
+              <div class="tile-pills">
+                {b.billingTypes.map((bt) => <span>{bt}</span>)}
+              </div>
+            </div>
+            <h2 class="font-display"><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h2>
+            <p class="tile-tag">{b.tagline}</p>
+            <div class="tile-specs">
+              <div><span>价格区间</span><strong>{b.priceRange}</strong></div>
+              <div><span>流量范围</span><strong>{b.trafficSummary}</strong></div>
+              <div><span>优惠码</span><strong>{b.promoCode || '见官网'}</strong></div>
+              <div><span>已核验档位</span><strong>{b.plans.length} 档</strong></div>
+            </div>
+            <div class="tile-foot">
+              <a href={`/airports/${b.slug}/`} class="btn btn-taro btn-sm">查看档案 →</a>
+              <a href={`/articles/${b.reviewSlug}/`} class="btn btn-outline-taro btn-sm">深度评测</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p id="brands-empty" class="empty-msg" hidden>未匹配到符合条件的机场品牌，请放宽筛选条件。</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.8rem) 0 2.5rem;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.9rem;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.8rem;
+    color: var(--muted-lilac);
+    max-width: 62ch;
+  }
+
+  .controls-bar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 820px) {
+    .controls-bar {
+      grid-template-columns: 1.6fr 1fr 1fr;
+    }
+  }
+
+  .brand-input,
+  .brand-select {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--mist-white);
+    font-size: 0.94rem;
+  }
+
+  .grid-band {
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+  }
+
+  .brands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.35rem;
+  }
+
+  .brand-tile {
+    padding: 1.65rem;
+    border-radius: var(--radius-lg);
+    background: var(--ink-black);
+    border: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .brand-tile:hover {
+    border-color: var(--taro-purple);
+  }
+
+  .tile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tile-code {
+    color: var(--taro-purple);
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .tile-pills {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .tile-pills span {
+    font-size: 0.72rem;
+    padding: 0.16rem 0.52rem;
+    border-radius: var(--radius-pill);
+    background: rgba(185, 154, 231, 0.18);
+    color: var(--taro-light);
+  }
+
+  .brand-tile h2 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  .tile-tag {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted-lilac);
+  }
+
+  .tile-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--border-dark);
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .tile-specs span {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted-lilac);
+  }
+
+  .tile-specs strong {
+    font-size: 0.88rem;
+    color: var(--taro-light);
+  }
+
+  .tile-foot {
+    margin-top: auto;
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .btn-sm {
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .empty-msg {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted-lilac);
+  }
+</style>
+
+<script>
+  const grid = document.getElementById('brands-grid');
+  const searchEl = document.getElementById('brand-search') as HTMLInputElement | null;
+  const billingEl = document.getElementById('brand-billing') as HTMLSelectElement | null;
+  const sortEl = document.getElementById('brand-sort') as HTMLSelectElement | null;
+  const emptyEl = document.getElementById('brands-empty');
+
+  function applyFilterAndSort() {
+    if (!grid) return;
+    const q = (searchEl?.value || '').trim().toLowerCase();
+    const billing = billingEl?.value || 'all';
+    const sort = sortEl?.value || 'order';
+
+    const items = Array.from(grid.querySelectorAll<HTMLElement>('.brand-tile'));
+
+    items.sort((a, b) => {
+      if (sort === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+      if (sort === 'plans-desc') return Number(b.dataset.plans) - Number(a.dataset.plans);
+      return Number(a.dataset.order) - Number(b.dataset.order);
+    });
+
+    let visible = 0;
+    items.forEach((el) => {
+      const nameMatch = !q || (el.dataset.name || '').includes(q);
+      const billingTypes = (el.dataset.billing || '').split(',');
+      const billingMatch = billing === 'all' || billingTypes.includes(billing);
+      const show = nameMatch && billingMatch;
+      el.style.display = show ? '' : 'none';
+      if (show) visible++;
+      grid.appendChild(el);
+    });
+
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  searchEl?.addEventListener('input', applyFilterAndSort);
+  billingEl?.addEventListener('change', applyFilterAndSort);
+  sortEl?.addEventListener('change', applyFilterAndSort);
+</script>

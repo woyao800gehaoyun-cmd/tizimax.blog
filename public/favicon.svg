@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#17151D"/>
+  <defs>
+    <linearGradient id="taroGrad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8C5F2"/>
+      <stop offset="55%" stop-color="#B99AE7"/>
+      <stop offset="100%" stop-color="#72558F"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 18H48L44 26H35.5V48H27.5V26H16V18Z" fill="url(#taroGrad)"/>
+  <path d="M40 33L50 48H41.5L36 39.2L40 33Z" fill="#D8C5F2"/>
+  <circle cx="48" cy="18" r="4" fill="#D8C5F2"/>
+</svg>

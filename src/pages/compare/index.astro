@@ -1,0 +1,221 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getAllAirports } from '@utils/airports';
+import { SITE } from '@data/site';
+
+const airports = getAllAirports();
+const title = `机场品牌与套餐交互对比器｜${SITE.brandName}`;
+const description =
+  '自由勾选收录的机场品牌，横向对比折前价格区间、月付/年付/不限时计费形态、起步流量、优惠码与核验状态。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/compare/">
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">INTERACTIVE COMPARISON · 动态品牌对比</span>
+      <h1 class="font-display page-h1">机场品牌与套餐横向对比器</h1>
+      <p class="page-lead">
+        点击下方品牌标签自由勾选或取消（建议选择 2–4 家），下方表格将实时同步刷新关键参数与折前套餐结构。
+      </p>
+
+      <div class="compare-selector" id="compare-selector">
+        {airports.map((b, idx) => (
+          <button
+            type="button"
+            class:list={['sel-pill', { 'is-selected': idx < 3 }]}
+            data-slug={b.slug}
+            aria-pressed={idx < 3 ? 'true' : 'false'}
+          >
+            <span class="font-serif-num">{b.brandCode}</span>
+            <span>{b.brandName}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band-obsidian compare-stage">
+    <div class="container">
+      <div class="table-scroll compare-table-wrap">
+        <table class="compare-table" id="compare-table">
+          <thead>
+            <tr id="compare-head-row">
+              <th>对比维度</th>
+            </tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <p class="compare-footnote">
+        说明：所有未独立核实的技术参数（如具体线路、协议与并发设备数）均如实显示为“待核验”，不虚构对比得分。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script id="airports-json" type="application/json" set:html={JSON.stringify(airports)} />
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.5rem) 0 2.5rem;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.9rem;
+    font-size: clamp(2.1rem, 4.6vw, 3.5rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.6rem;
+    color: var(--muted-lilac);
+    max-width: 62ch;
+  }
+
+  .compare-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .sel-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--muted-lilac);
+    font-weight: 700;
+  }
+
+  .sel-pill.is-selected {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+    border-color: var(--taro-purple);
+  }
+
+  .compare-stage {
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+  }
+
+  .compare-table-wrap {
+    background: var(--ink-black);
+    border: 1px solid var(--border-dark-strong);
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  :global(.compare-table th),
+  :global(.compare-table td) {
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid var(--border-dark);
+    border-right: 1px solid var(--border-dark);
+    text-align: left;
+    vertical-align: top;
+    min-width: 180px;
+  }
+
+  :global(.compare-table th:first-child),
+  :global(.compare-table td:first-child) {
+    background: var(--obsidian);
+    color: var(--taro-light);
+    font-weight: 700;
+    min-width: 140px;
+    position: sticky;
+    left: 0;
+  }
+
+  :global(.compare-table thead th) {
+    background: #2B2435;
+    color: var(--mist-white);
+    font-size: 1.05rem;
+  }
+
+  :global(.compare-brand-link) {
+    color: var(--taro-light);
+    text-decoration: underline;
+  }
+
+  .compare-footnote {
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--muted-lilac);
+  }
+</style>
+
+<script>
+  const dataEl = document.getElementById('airports-json');
+  const airports = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#compare-selector .sel-pill'));
+  const headRow = document.getElementById('compare-head-row');
+  const bodyEl = document.getElementById('compare-body');
+
+  const selected = new Set(airports.slice(0, 3).map((b: any) => b.slug));
+
+  const rows: { label: string; render: (b: any) => string }[] = [
+    { label: '核心定位', render: (b) => b.tagline },
+    { label: '首推参考套餐', render: (b) => `<strong>${b.recommendedPlan}</strong>` },
+    { label: '价格区间', render: (b) => b.priceRange },
+    { label: '计费形态', render: (b) => b.billingTypes.join(' / ') },
+    { label: '流量额度', render: (b) => `${b.trafficSummary}（${b.trafficCycle}）` },
+    { label: '专属优惠码', render: (b) => `<code>${b.promoCode || '见官网'}</code>` },
+    { label: '已核验套餐档数', render: (b) => `${b.plans.length} 档` },
+    { label: '线路 / 协议 / IP', render: (b) => `${b.lineTypes.join('/')} · ${b.protocols.join('/')} · ${b.ipType}` },
+    { label: '适用人群', render: (b) => b.suitableFor.join('；') },
+    { label: '局限与备注', render: (b) => b.limitations.join('；') },
+    {
+      label: '直达链接',
+      render: (b) =>
+        `<a class="compare-brand-link" href="/airports/${b.slug}/">品牌档案</a> ｜ <a class="compare-brand-link" href="/articles/${b.reviewSlug}/">深度评测</a>`,
+    },
+  ];
+
+  function renderTable() {
+    if (!headRow || !bodyEl) return;
+    const active = airports.filter((b: any) => selected.has(b.slug));
+    headRow.innerHTML =
+      '<th>对比维度</th>' +
+      active.map((b: any) => `<th>${b.brandName} <small>(${b.brandCode})</small></th>`).join('');
+
+    if (!active.length) {
+      bodyEl.innerHTML = '<tr><td colspan="2">请至少勾选 1 家机场品牌以开始对比。</td></tr>';
+      return;
+    }
+
+    bodyEl.innerHTML = rows
+      .map(
+        (r) =>
+          `<tr><td>${r.label}</td>${active.map((b: any) => `<td>${r.render(b)}</td>`).join('')}</tr>`
+      )
+      .join('');
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slug = btn.dataset.slug || '';
+      if (selected.has(slug)) {
+        if (selected.size > 1) {
+          selected.delete(slug);
+          btn.classList.remove('is-selected');
+          btn.setAttribute('aria-pressed', 'false');
+        }
+      } else {
+        selected.add(slug);
+        btn.classList.add('is-selected');
+        btn.setAttribute('aria-pressed', 'true');
+      }
+      renderTable();
+    });
+  });
+
+  renderTable();
+</script>

@@ -1,0 +1,181 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE, CATEGORIES } from '@data/site';
+
+const allArticles = (await getCollection('articles')).sort((a, b) =>
+  a.data.pillar === b.data.pillar ? a.id.localeCompare(b.id) : a.data.pillar ? -1 : 1
+);
+
+const title = `使用教程与全部专题文章索引（共 ${allArticles.length} 篇）｜${SITE.brandName}`;
+const description =
+  '梯子精选全部原创专题文章与使用教程总索引，涵盖2026–2027机场推荐、品牌评测、线路图鉴、协议百科、全平台客户端配置与故障排查。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/guides/">
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">EDITORIAL INDEX · 全站内容库</span>
+      <h1 class="font-display page-h1">使用教程与全站文章索引</h1>
+      <p class="page-lead">
+        共收录 <strong>{allArticles.length}</strong> 篇独立原创指南，支持按专题分类快速筛选。
+      </p>
+
+      <div class="cat-tabs" id="guide-cat-tabs">
+        <button type="button" class="ctab is-active" data-cat="all">全部 ({allArticles.length})</button>
+        {CATEGORIES.map((c) => (
+          <button type="button" class="ctab" data-cat={c.slug}>{c.name}</button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band-mist list-band">
+    <div class="container">
+      <div class="articles-grid" id="guides-grid">
+        {allArticles.map((a) => (
+          <a href={`/articles/${a.id}/`} class="guide-card" data-cat={a.data.category}>
+            <div class="guide-top">
+              <span class="g-cat">{a.data.categoryLabel}</span>
+              {a.data.pillar && <span class="g-pillar">核心支柱</span>}
+            </div>
+            <h2 class="font-display">{a.data.title}</h2>
+            <p>{a.data.description}</p>
+            <div class="guide-foot">
+              <span>{a.data.updatedAt}</span>
+              <span>阅读 →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.5rem) 0 2.5rem;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.85rem;
+    font-size: clamp(2.2rem, 4.8vw, 3.6rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.5rem;
+    color: var(--muted-lilac);
+  }
+
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .ctab {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+
+  .ctab.is-active,
+  .ctab:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .list-band {
+    padding: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .guide-card {
+    padding: 1.6rem;
+    border-radius: var(--radius-md);
+    background: #FFFFFF;
+    border: 1px solid var(--border-mist);
+    color: var(--ink-black);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .guide-card:hover {
+    border-color: var(--deep-purple);
+    transform: translateY(-3px);
+  }
+
+  .guide-top {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .g-cat {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--taro-light);
+    color: var(--ink-black);
+  }
+
+  .g-pillar {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink-black);
+    color: var(--taro-light);
+  }
+
+  .guide-card h2 {
+    margin: 0;
+    font-size: 1.22rem;
+    line-height: 1.35;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--body-ink);
+  }
+
+  .guide-foot {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--deep-purple);
+  }
+</style>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('#guide-cat-tabs .ctab');
+  const cards = document.querySelectorAll<HTMLElement>('#guides-grid .guide-card');
+  tabs.forEach((t) => {
+    t.addEventListener('click', () => {
+      const cat = t.dataset.cat || 'all';
+      tabs.forEach((x) => x.classList.toggle('is-active', x === t));
+      cards.forEach((c) => {
+        c.style.display = cat === 'all' || c.dataset.cat === cat ? '' : 'none';
+      });
+    });
+  });
+</script>

@@ -1,0 +1,181 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+
+const title = `全站搜索｜${SITE.brandName}`;
+const description =
+  '在梯子精选站内即时检索机场品牌、套餐价格、优惠码、中转/BGP/IPLC线路、SS/V2Ray/Trojan协议与全平台客户端教程。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/search/">
+  <section class="page-hero band-dark">
+    <div class="container-narrow">
+      <span class="eyebrow taro-text">PAGEFIND FULL-TEXT SEARCH</span>
+      <h1 class="font-display page-h1">全站内容搜索</h1>
+      <p class="page-lead">基于 Pagefind 静态中文分词索引，毫秒级检索全站品牌档案与深度文章。</p>
+
+      <div class="search-box-wrap">
+        <input
+          type="search"
+          id="page-search-input"
+          placeholder="输入关键词，例如：光年梯、极连云、BGP、Shadowrocket、VLESS、订阅失效..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="hot-tags">
+        <button type="button" data-q="机场推荐">2026–2027机场推荐</button>
+        <button type="button" data-q="梯子推荐">梯子推荐</button>
+        <button type="button" data-q="光年梯">光年梯</button>
+        <button type="button" data-q="极连云">极连云</button>
+        <button type="button" data-q="IPLC">IPLC / IEPL</button>
+        <button type="button" data-q="原生IP">原生IP</button>
+        <button type="button" data-q="Clash Verge">Clash Verge</button>
+        <button type="button" data-q="小火箭">小火箭</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-obsidian results-band">
+    <div class="container-narrow">
+      <div id="page-search-status" class="status-text">请输入关键词开始搜索。</div>
+      <div id="page-search-results" class="results-list"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.5rem) 0 2.5rem;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.85rem;
+    font-size: clamp(2.1rem, 4.8vw, 3.4rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.4rem;
+    color: var(--muted-lilac);
+  }
+
+  #page-search-input {
+    width: 100%;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--taro-purple);
+    background: var(--obsidian);
+    color: var(--mist-white);
+    font-size: 1.02rem;
+  }
+
+  .hot-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .hot-tags button {
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--taro-light);
+    font-size: 0.82rem;
+  }
+
+  .hot-tags button:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .results-band {
+    padding: 2.5rem 0 5rem;
+    min-height: 40vh;
+  }
+
+  .status-text {
+    margin-bottom: 1.25rem;
+    color: var(--taro-light);
+    font-size: 0.92rem;
+  }
+
+  .results-list {
+    display: grid;
+    gap: 0.9rem;
+  }
+</style>
+
+<script>
+  const input = document.getElementById('page-search-input') as HTMLInputElement | null;
+  const statusEl = document.getElementById('page-search-status');
+  const resultsEl = document.getElementById('page-search-results');
+
+  let pf: any = null;
+  async function loadPf() {
+    if (pf) return pf;
+    try {
+      const modPath = '/pagefind/pagefind.js';
+      pf = await import(/* @vite-ignore */ modPath);
+      await pf.init();
+    } catch {
+      pf = null;
+    }
+    return pf;
+  }
+
+  async function doSearch(q: string) {
+    if (!statusEl || !resultsEl) return;
+    const trimmed = q.trim();
+    if (!trimmed) {
+      statusEl.textContent = '请输入关键词开始搜索。';
+      resultsEl.innerHTML = '';
+      return;
+    }
+    const api = await loadPf();
+    if (!api) {
+      statusEl.textContent = 'Pagefind 静态索引仅在生产构建（npm run build）后可用。';
+      return;
+    }
+    const res = await api.search(trimmed);
+    const items = await Promise.all(res.results.slice(0, 20).map((r: any) => r.data()));
+    statusEl.textContent = `找到 ${res.results.length} 条与“${trimmed}”相关的结果：`;
+    resultsEl.innerHTML = items
+      .map(
+        (item: any) => `
+          <a class="search-result-card" href="${item.url}">
+            <div class="search-result-title">${item.meta?.title || item.url}</div>
+            <div class="search-result-excerpt">${item.excerpt || ''}</div>
+          </a>
+        `
+      )
+      .join('');
+  }
+
+  let t: ReturnType<typeof setTimeout>;
+  input?.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => doSearch(input.value), 160);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.hot-tags button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.q || '';
+      if (input) {
+        input.value = q;
+        doSearch(q);
+      }
+    });
+  });
+
+  const urlQ = new URLSearchParams(window.location.search).get('q');
+  if (urlQ && input) {
+    input.value = urlQ;
+    doSearch(urlQ);
+  }
+</script>

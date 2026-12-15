@@ -1,0 +1,569 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getAllAirports } from '@utils/airports';
+import { SITE } from '@data/site';
+
+export function getStaticPaths() {
+  const airports = getAllAirports();
+  return airports.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const allAirports = getAllAirports();
+const otherAirports = allAirports.filter((b) => b.slug !== brand.slug);
+
+const canonicalPath = `/airports/${brand.slug}/`;
+const title = `${brand.brandName}机场套餐、优惠码与核验档案（2026–2027）｜${SITE.brandName}`;
+const description = `${brand.brandName}最新套餐价格（${brand.priceRange}）、流量周期、优惠码与适配客户端档案。梯子精选如实标注已核验与待核验信息，帮助判断是否契合自身需求。`;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: SITE.siteUrl },
+    { '@type': 'ListItem', position: 2, name: '机场品牌库', item: `${SITE.domain}/brands/` },
+    { '@type': 'ListItem', position: 3, name: brand.brandName, item: `${SITE.domain}${canonicalPath}` },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} schemas={[breadcrumbSchema]}>
+  <section class="brand-hero band-dark">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/brands/">机场品牌库</a>
+        <span>/</span>
+        <span aria-current="page">{brand.brandName}</span>
+      </nav>
+
+      <div class="brand-hero-grid">
+        <div>
+          <div class="hero-tags">
+            <span class="code-pill font-serif-num">{brand.brandCode}</span>
+            <span class="status-pill">{brand.verificationStatus} · 核验于 {brand.lastVerifiedDate}</span>
+          </div>
+          <h1 class="font-display brand-h1">{brand.brandName}</h1>
+          <p class="brand-tagline">{brand.tagline}</p>
+          <p class="brand-summary">{brand.summary}</p>
+          <p class="display-disclaimer">{brand.displayNote}</p>
+
+          <div class="hero-cta-row">
+            {brand.ctaEnabled && (
+              <a
+                href={brand.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                class="btn btn-taro"
+              >
+                前往 {brand.brandName} 官方注册入口 ↗
+              </a>
+            )}
+            <a href={`/articles/${brand.reviewSlug}/`} class="btn btn-outline-taro">
+              阅读 {brand.brandName} 深度评测 →
+            </a>
+            <a href="/compare/" class="btn btn-outline-taro">加入横向对比</a>
+          </div>
+        </div>
+
+        <aside class="spec-panel">
+          <h2>核心档案速览</h2>
+          <dl class="spec-dl">
+            <div>
+              <dt>价格区间</dt>
+              <dd>{brand.priceRange}</dd>
+            </div>
+            <div>
+              <dt>首推套餐参考</dt>
+              <dd>{brand.recommendedPlan}</dd>
+            </div>
+            <div>
+              <dt>专属优惠码</dt>
+              <dd>
+                {brand.promoCode ? (
+                  <button type="button" class="copy-pill" data-copy={brand.promoCode}>
+                    {brand.promoCode} <span>点击复制</span>
+                  </button>
+                ) : (
+                  '以官网为准'
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>计费形态</dt>
+              <dd>{brand.billingTypes.join(' / ')}</dd>
+            </div>
+            <div>
+              <dt>流量额度</dt>
+              <dd>{brand.trafficSummary}（{brand.trafficCycle}）</dd>
+            </div>
+            <div>
+              <dt>线路类型</dt>
+              <dd>{brand.lineTypes.join(' / ')}</dd>
+            </div>
+            <div>
+              <dt>协议支持</dt>
+              <dd>{brand.protocols.join(' / ')}</dd>
+            </div>
+            <div>
+              <dt>IP 属性</dt>
+              <dd>{brand.ipType}</dd>
+            </div>
+            <div>
+              <dt>资料来源</dt>
+              <dd>{brand.officialSource}</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans Table on Taro-Purple Soft Band -->
+  <section class="band-taro plans-band">
+    <div class="container">
+      <span class="eyebrow">PRICING MATRIX · 已核验套餐表</span>
+      <h2 class="section-h2 font-display">{brand.brandName} 套餐价格与流量明细</h2>
+      <p class="plans-note">
+        以下折前价格均按 2026-12-14 核验资料整理，不预设 2027 年未公布变动。结算前建议输入优惠码 <strong>{brand.promoCode || '（见官网）'}</strong> 核对实时折后价。
+      </p>
+
+      <div class="table-scroll plans-table-wrap">
+        <table class="plans-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>折前价格</th>
+              <th>计费周期</th>
+              <th>流量额度</th>
+              <th>重置方式</th>
+              <th>设备限制</th>
+              <th>定位说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.plans.map((p) => (
+              <tr>
+                <td><strong>{p.name}</strong></td>
+                <td class="price-cell">{p.price}</td>
+                <td>{p.billingCycle}</td>
+                <td><strong>{p.traffic}</strong></td>
+                <td>{p.trafficCycle}</td>
+                <td><span class="unverified-tag">{p.deviceLimit}</span></td>
+                <td>{p.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pros, Limitations, Suitable For & Clients on Mist-White -->
+  <section class="band-mist eval-band">
+    <div class="container">
+      <div class="eval-grid">
+        <div class="eval-card">
+          <h3>核心特点</h3>
+          <ul>
+            {brand.features.map((f) => <li>{f}</li>)}
+          </ul>
+        </div>
+        <div class="eval-card">
+          <h3>适用人群</h3>
+          <ul>
+            {brand.suitableFor.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+        <div class="eval-card eval-pro">
+          <h3>优势亮点</h3>
+          <ul>
+            {brand.pros.map((p) => <li>{p}</li>)}
+          </ul>
+        </div>
+        <div class="eval-card eval-limit">
+          <h3>局限与待核验说明</h3>
+          <ul>
+            {brand.limitations.map((l) => <li>{l}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="clients-compat-box">
+        <div>
+          <h3>推荐搭配客户端</h3>
+          <p>通用订阅格式通常兼容以下持续维护客户端，点击可直达完整配置教程：</p>
+        </div>
+        <div class="compat-links">
+          <a href="/articles/clash-verge-tutorial/">Clash Verge</a>
+          <a href="/articles/clash-meta-tutorial/">Clash Meta</a>
+          <a href="/articles/v2rayn-tutorial/">V2RayN</a>
+          <a href="/articles/shadowrocket-tutorial/">Shadowrocket 小火箭</a>
+          <a href="/articles/v2rayng-tutorial/">v2rayNG</a>
+          <a href="/articles/airport-subscription-import-tutorial/">订阅导入总教程</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Other Brands -->
+  <section class="band-dark others-band">
+    <div class="container">
+      <h2 class="section-h2 font-display">浏览其他收录机场品牌</h2>
+      <div class="others-grid">
+        {otherAirports.map((b) => (
+          <a href={`/airports/${b.slug}/`} class="other-card">
+            <span class="font-serif-num other-code">{b.brandCode}</span>
+            <h3>{b.brandName}</h3>
+            <p>{b.tagline}</p>
+            <strong>{b.priceRange}</strong>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-hero {
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+  }
+
+  .breadcrumb {
+    display: flex;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    color: var(--muted-lilac);
+    margin-bottom: 1.5rem;
+  }
+
+  .brand-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .brand-hero-grid {
+      grid-template-columns: 1.25fr 0.85fr;
+    }
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .code-pill {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--taro-purple);
+    color: var(--ink-black);
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  .status-pill {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--taro-light);
+    font-size: 0.8rem;
+  }
+
+  .brand-h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 5.5vw, 4.2rem);
+    color: var(--mist-white);
+  }
+
+  .brand-tagline {
+    margin: 0.6rem 0 1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--taro-light);
+  }
+
+  .brand-summary {
+    margin: 0 0 0.9rem;
+    color: rgba(244, 240, 248, 0.88);
+    max-width: 60ch;
+  }
+
+  .display-disclaimer {
+    margin: 0 0 1.65rem;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--taro-purple);
+    background: var(--obsidian);
+    font-size: 0.86rem;
+    color: var(--muted-lilac);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .spec-panel {
+    padding: 1.65rem;
+    border-radius: var(--radius-lg);
+    background: var(--obsidian);
+    border: 1px solid var(--taro-purple);
+  }
+
+  .spec-panel h2 {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+    color: var(--taro-light);
+  }
+
+  .spec-dl {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .spec-dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-dark);
+    font-size: 0.9rem;
+  }
+
+  .spec-dl dt {
+    color: var(--muted-lilac);
+    flex-shrink: 0;
+  }
+
+  .spec-dl dd {
+    margin: 0;
+    text-align: right;
+    color: var(--mist-white);
+    font-weight: 600;
+  }
+
+  .copy-pill {
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--taro-purple);
+    color: var(--ink-black);
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .copy-pill span {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    margin-left: 0.35rem;
+  }
+
+  .plans-band,
+  .eval-band,
+  .others-band {
+    padding: clamp(3.5rem, 6vw, 5.2rem) 0;
+  }
+
+  .section-h2 {
+    margin: 0.6rem 0 0.8rem;
+    font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  }
+
+  .plans-note {
+    margin: 0 0 1.6rem;
+    color: var(--body-ink);
+  }
+
+  .plans-table-wrap {
+    background: var(--ink-black);
+    padding: 0.4rem;
+  }
+
+  .plans-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--mist-white);
+    font-size: 0.92rem;
+  }
+
+  .plans-table th {
+    text-align: left;
+    padding: 0.9rem 1rem;
+    background: var(--obsidian);
+    color: var(--taro-light);
+    white-space: nowrap;
+  }
+
+  .plans-table td {
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--border-dark);
+  }
+
+  .price-cell {
+    color: var(--taro-light);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .unverified-tag {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: rgba(185, 154, 231, 0.16);
+    color: var(--taro-light);
+    font-size: 0.78rem;
+  }
+
+  .eval-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .eval-card {
+    padding: 1.6rem;
+    border-radius: var(--radius-md);
+    background: #FFFFFF;
+    border: 1px solid var(--border-mist);
+  }
+
+  .eval-pro {
+    border-top: 4px solid var(--deep-purple);
+  }
+
+  .eval-limit {
+    border-top: 4px solid var(--ink-black);
+  }
+
+  .eval-card h3 {
+    margin: 0 0 0.85rem;
+    color: var(--ink-black);
+  }
+
+  .eval-card ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--body-ink);
+    font-size: 0.93rem;
+  }
+
+  .eval-card li {
+    margin-bottom: 0.45rem;
+  }
+
+  .clients-compat-box {
+    padding: 1.6rem;
+    border-radius: var(--radius-md);
+    background: var(--ink-black);
+    color: var(--mist-white);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .clients-compat-box h3 {
+    margin: 0 0 0.3rem;
+    color: var(--taro-light);
+  }
+
+  .clients-compat-box p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted-lilac);
+  }
+
+  .compat-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .compat-links a {
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--taro-light);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .compat-links a:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .others-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.1rem;
+    margin-top: 1.5rem;
+  }
+
+  .other-card {
+    padding: 1.4rem;
+    border-radius: var(--radius-md);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .other-card:hover {
+    border-color: var(--taro-purple);
+    transform: translateY(-3px);
+  }
+
+  .other-code {
+    color: var(--taro-purple);
+    font-style: italic;
+  }
+
+  .other-card h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .other-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted-lilac);
+  }
+
+  .other-card strong {
+    margin-top: auto;
+    color: var(--taro-light);
+    font-size: 0.9rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-pill').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copy || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        const sp = btn.querySelector('span');
+        if (sp) {
+          sp.textContent = '已复制';
+          setTimeout(() => (sp.textContent = '点击复制'), 1500);
+        }
+      } catch {}
+    });
+  });
+</script>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tizimax.blog/sitemap-index.xml
+Sitemap: https://tizimax.blog/sitemap-0.xml

@@ -1,0 +1,131 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '@data/site';
+
+const articles = (await getCollection('articles')).filter((a) => a.data.category === 'clients');
+const title = `客户端中心：Windows、Mac、Android、iOS与Linux代理客户端指南｜${SITE.brandName}`;
+const description =
+  '梯子精选客户端中心：覆盖 Clash Verge、Clash Meta、V2RayN、Shadowrocket 小火箭、Quantumult X、Stash、v2rayNG 与 sing-box 全平台实操教程。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/clients/">
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">CLIENT CENTER · 全平台客户端</span>
+      <h1 class="font-display page-h1">全平台代理客户端中心</h1>
+      <p class="page-lead">
+        按操作系统与客户端名称快速查找安装、订阅导入、分流规则与协议兼容性指南。
+      </p>
+      <div class="os-quick-row">
+        <a href="/articles/windows-airport-clients-guide/">Windows 专题</a>
+        <a href="/articles/mac-airport-clients-guide/">Mac 专题</a>
+        <a href="/articles/android-airport-clients-guide/">Android 专题</a>
+        <a href="/articles/ios-airport-clients-guide/">iOS 专题</a>
+        <a href="/articles/linux-airport-clients-guide/">Linux 专题</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-taro cards-band">
+    <div class="container">
+      <div class="client-grid">
+        {articles.map((a, idx) => (
+          <a href={`/articles/${a.id}/`} class="c-card tilt-card">
+            <span class="font-serif-num c-num">{String(idx + 1).padStart(2, '0')}</span>
+            <h2 class="font-display">{a.data.title}</h2>
+            <p>{a.data.description}</p>
+            <span class="c-more">查看教程 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.8rem) 0;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.9rem;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.5rem;
+    color: var(--muted-lilac);
+    max-width: 62ch;
+  }
+
+  .os-quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .os-quick-row a {
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--taro-purple);
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .os-quick-row a:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .cards-band {
+    padding: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .client-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.3rem;
+  }
+
+  .c-card {
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    background: var(--ink-black);
+    color: var(--mist-white);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .c-num {
+    color: var(--taro-purple);
+    font-style: italic;
+    font-size: 1.2rem;
+  }
+
+  .c-card h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.3;
+  }
+
+  .c-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted-lilac);
+  }
+
+  .c-more {
+    margin-top: auto;
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+</style>

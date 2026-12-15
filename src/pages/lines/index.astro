@@ -1,0 +1,152 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '@data/site';
+
+const articles = (await getCollection('articles')).filter((a) => a.data.category === 'lines');
+const title = `线路与IP图鉴：中转、BGP、直连、IPLC/IEPL与原生住宅IP｜${SITE.brandName}`;
+const description =
+  '系统解析机场中转线路、BGP多线入口、直连线路、IPLC/IEPL国际专线以及原生IP、家宽IP与住宅IP的技术原理与选购差异。';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/lines/">
+  <section class="page-hero band-dark">
+    <div class="container">
+      <span class="eyebrow taro-text">LINE &amp; IP ATLAS · 线路图鉴</span>
+      <h1 class="font-display page-h1">看懂线路与 IP 类型</h1>
+      <p class="page-lead">
+        决定晚高峰稳定性的核心不是宣传口号，而是入口中转架构、路由互联与落地 IP 归属。按专题浏览全部线路与 IP 深度解析。
+      </p>
+      <div class="filter-pills">
+        <button type="button" class="fpill is-active" data-cluster="all">全部专题 ({articles.length})</button>
+        <button type="button" class="fpill" data-cluster="线路图鉴">传输线路（中转/BGP/直连/专线）</button>
+        <button type="button" class="fpill" data-cluster="IP类型">落地 IP（原生/家宽/住宅）</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-taro cards-band">
+    <div class="container">
+      <div class="topic-grid" id="lines-grid">
+        {articles.map((a, idx) => (
+          <a href={`/articles/${a.id}/`} class="topic-card tilt-card" data-cluster={a.data.cluster}>
+            <span class="font-serif-num t-num">0{idx + 1}</span>
+            <span class="t-cluster">{a.data.cluster}</span>
+            <h2 class="font-display">{a.data.title}</h2>
+            <p>{a.data.description}</p>
+            <span class="t-more">阅读完整解析 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: clamp(3rem, 6vw, 4.8rem) 0 2.5rem;
+  }
+
+  .taro-text {
+    color: var(--taro-purple);
+  }
+
+  .page-h1 {
+    margin: 0.65rem 0 0.9rem;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+  }
+
+  .page-lead {
+    margin: 0 0 1.6rem;
+    color: var(--muted-lilac);
+    max-width: 62ch;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .fpill {
+    padding: 0.5rem 1.05rem;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    border: 1px solid var(--border-dark-strong);
+    color: var(--taro-light);
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .fpill.is-active,
+  .fpill:hover {
+    background: var(--taro-purple);
+    color: var(--ink-black);
+  }
+
+  .cards-band {
+    padding: clamp(3rem, 6vw, 5rem) 0;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.35rem;
+  }
+
+  .topic-card {
+    padding: 1.8rem;
+    border-radius: var(--radius-lg);
+    background: var(--ink-black);
+    color: var(--mist-white);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .t-num {
+    color: var(--taro-purple);
+    font-style: italic;
+    font-size: 1.2rem;
+  }
+
+  .t-cluster {
+    font-size: 0.76rem;
+    color: var(--taro-light);
+    letter-spacing: 0.08em;
+  }
+
+  .topic-card h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.3;
+  }
+
+  .topic-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted-lilac);
+  }
+
+  .t-more {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-weight: 700;
+    color: var(--taro-light);
+    font-size: 0.88rem;
+  }
+</style>
+
+<script>
+  const pills = document.querySelectorAll<HTMLButtonElement>('.fpill');
+  const cards = document.querySelectorAll<HTMLElement>('#lines-grid .topic-card');
+  pills.forEach((p) => {
+    p.addEventListener('click', () => {
+      const target = p.dataset.cluster || 'all';
+      pills.forEach((x) => x.classList.toggle('is-active', x === p));
+      cards.forEach((c) => {
+        c.style.display = target === 'all' || c.dataset.cluster === target ? '' : 'none';
+      });
+    });
+  });
+</script>

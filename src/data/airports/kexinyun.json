@@ -1,0 +1,104 @@
+{
+  "slug": "kexinyun",
+  "brandName": "可信云",
+  "brandCode": "TM-006",
+  "tagline": "线性高流量密度与 1.2T 旗舰大包月付的实用派之选",
+  "summary": "梯子精选收录品牌（序号 TM-006）。可信云全系五档月付维持折前约 6GB/元 的扎实流量密度：15 元 60G、25 元 150G、50 元 300G、100 元 600G 与 200 元 1.2T，优惠码 kxy80。虽无年付小包或不限时包，但 25 元 150G 与 200 元 1.2T 旗舰档对按月大流量用户极具实用价值。",
+  "officialWebsite": "以官方注册入口为准",
+  "registrationUrl": "https://everett7623.kosingaff.com//#/?code=4PQnpXx6",
+  "promoCode": "kxy80",
+  "recommendedPlan": "基础版（25元/月 · 150G）或月付小包（15元/月 · 60G）",
+  "displayNote": "展示序位 TM-006（不代表客观测速排名）。全系线性高流量密度与 200 元 1.2T 旗舰档适合重度按月耗流人群。",
+  "plans": [
+    {
+      "name": "月付小包",
+      "price": "15元/月（折前）",
+      "priceNum": 15,
+      "billingCycle": "月付",
+      "traffic": "60G",
+      "trafficGb": 60,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "同为 15 元档比常见 50G 多出 10G，适合低成本试测"
+    },
+    {
+      "name": "基础版",
+      "price": "25元/月（折前）",
+      "priceNum": 25,
+      "billingCycle": "月付",
+      "traffic": "150G",
+      "trafficGb": 150,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "25 元给到 150G，是中度日常使用的主力甜点档"
+    },
+    {
+      "name": "标准版",
+      "price": "50元/月（折前）",
+      "priceNum": 50,
+      "billingCycle": "月付",
+      "traffic": "300G",
+      "trafficGb": 300,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "适合高清流媒体与多设备日常同步"
+    },
+    {
+      "name": "专业版",
+      "price": "100元/月（折前）",
+      "priceNum": 100,
+      "billingCycle": "月付",
+      "traffic": "600G",
+      "trafficGb": 600,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "面向大流量高频影音与云端素材拉取"
+    },
+    {
+      "name": "旗舰版",
+      "price": "200元/月（折前）",
+      "priceNum": 200,
+      "billingCycle": "月付",
+      "traffic": "1.2T",
+      "trafficGb": 1228,
+      "trafficCycle": "按月重置",
+      "deviceLimit": "待核验",
+      "notes": "当前收录品牌中单档标称流量最高的月付方案（1.2T）"
+    }
+  ],
+  "priceRange": "15元–200元/月",
+  "minMonthlyPrice": 15,
+  "billingTypes": ["月付"],
+  "trafficSummary": "60G–1.2T/月",
+  "trafficCycle": "按月重置",
+  "lineTypes": ["待核验"],
+  "protocols": ["待核验"],
+  "clients": ["Clash Verge", "Clash Meta", "V2RayN", "Shadowrocket", "v2rayNG"],
+  "ipType": "待核验",
+  "features": [
+    "全系五档保持近似线性 6GB/元（折前）的高流量密度，计价透明",
+    "15 元 60G 与 25 元 150G 在中轻度价位段具备明显额度优势",
+    "旗舰版 200 元提供 1.2T 月流量，专属优惠码 kxy80"
+  ],
+  "suitableFor": [
+    "重视单月流量总量、需要 150G 至 1.2T 线性扩容的实用型用户",
+    "希望 15 元先拿到 60G 做充分本地实测的读者"
+  ],
+  "pros": [
+    "各档单价稳定透明（折前约 0.167 元/GB），无明显高低档倒挂",
+    "旗舰版 1.2T 满足极高月耗流工作流",
+    "15 元 60G 入门门槛低"
+  ],
+  "limitations": [
+    "暂未提供低价年付小包或不限时一次性流量包",
+    "具体节点线路构成、协议支持清单与并发设备数仍标注待核验"
+  ],
+  "officialSource": "本项目核验的一手套餐及官方注册入口资料（核验日期：2026-12-14）",
+  "verificationStatus": "部分核验",
+  "lastVerifiedDate": "2026-12-14",
+  "updatedAt": "2026-12-15",
+  "featured": true,
+  "ctaEnabled": true,
+  "sortOrder": 6,
+  "reviewSlug": "kexinyun-review"
+}
